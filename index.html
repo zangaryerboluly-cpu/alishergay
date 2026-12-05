@@ -3,326 +3,594 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZANGAR — Online Arena 1v1</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>ZANGAR 3D 360° ARENA</title>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #05070f;
-            color: #ffffff;
-            overflow: hidden;
-            touch-action: none;
+        /* Негізгі стильдер — сыртқы тәуелділіксіз, жылдам әрі заманауи неон дизайн */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             user-select: none;
             -webkit-user-select: none;
         }
-        .font-zangar {
-            font-family: 'Orbitron', sans-serif;
+        body {
+            background-color: #04060d;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            touch-action: none;
+        }
+        canvas#game3d {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            cursor: crosshair;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .font-mono-tech {
+            font-family: "Courier New", Courier, monospace;
+            letter-spacing: 0.08em;
         }
         .neon-cyan {
-            text-shadow: 0 0 12px rgba(0, 243, 255, 0.85), 0 0 28px rgba(0, 243, 255, 0.45);
+            color: #00f3ff;
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.8), 0 0 24px rgba(0, 243, 255, 0.4);
         }
-        .neon-crimson {
-            text-shadow: 0 0 12px rgba(244, 63, 94, 0.85), 0 0 28px rgba(244, 63, 94, 0.45);
+        .neon-rose {
+            color: #ff2a6d;
+            text-shadow: 0 0 12px rgba(255, 42, 109, 0.8);
         }
-        .glass-card {
-            background: rgba(11, 16, 30, 0.90);
-            backdrop-filter: blur(18px);
+        .neon-amber {
+            color: #fbbf24;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+        }
+
+        /* БАСТЫ МӘЗІР (MAIN MENU) */
+        #mainMenu {
+            position: relative;
+            z-index: 20;
+            width: 92%;
+            max-width: 480px;
+            margin: auto;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(10, 15, 28, 0.92);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.2), inset 0 0 20px rgba(0, 243, 255, 0.08);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+        .badge-top {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(0, 243, 255, 0.12);
             border: 1px solid rgba(0, 243, 255, 0.35);
-            box-shadow: 0 0 30px rgba(0, 243, 255, 0.16), inset 0 0 20px rgba(0, 243, 255, 0.06);
+            color: #7dd3fc;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
         }
-        .btn-primary {
-            background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(37, 99, 235, 0.3));
-            border: 1px solid #00f3ff;
-            box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
-            transition: all 0.18s ease;
+        .title-main {
+            font-size: 44px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            line-height: 1;
+            background: linear-gradient(90deg, #00f3ff, #38bdf8, #ff2a6d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
         }
-        .btn-primary:hover:not(:disabled) {
-            background: linear-gradient(135deg, rgba(0, 243, 255, 0.45), rgba(37, 99, 235, 0.5));
-            box-shadow: 0 0 28px rgba(0, 243, 255, 0.65);
-            transform: translateY(-2px);
+        .title-sub {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: #fbbf24;
+            margin-bottom: 18px;
         }
-        .btn-primary:active:not(:disabled) {
-            transform: scale(0.97);
+        .form-group {
+            text-align: left;
+            margin-bottom: 14px;
         }
-        .btn-crimson {
-            background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(190, 18, 60, 0.3));
-            border: 1px solid #f43f5e;
-            box-shadow: 0 0 18px rgba(244, 63, 94, 0.3);
-            transition: all 0.18s ease;
-        }
-        .btn-crimson:hover:not(:disabled) {
-            background: linear-gradient(135deg, rgba(244, 63, 94, 0.45), rgba(190, 18, 60, 0.5));
-            box-shadow: 0 0 28px rgba(244, 63, 94, 0.6);
-            transform: translateY(-2px);
-        }
-        /* Виртуалды джойстик аймақтары */
-        .joystick-zone {
-            position: fixed;
-            bottom: 24px;
-            width: 130px;
-            height: 130px;
-            border-radius: 9999px;
-            background: rgba(15, 23, 42, 0.45);
-            border: 2px solid rgba(0, 243, 255, 0.3);
-            z-index: 25;
+        .form-label {
             display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .input-tech {
+            width: 100%;
+            background: rgba(4, 7, 15, 0.85);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+        }
+        .input-tech:focus {
+            border-color: #00f3ff;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #00f3ff;
+            cursor: pointer;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 6px;
+        }
+        .btn {
+            border: none;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 8px;
         }
-        .joystick-knob {
-            width: 52px;
-            height: 52px;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(0, 243, 255, 0.85), rgba(0, 243, 255, 0.3));
-            border: 1px solid #ffffff;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.7);
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-start {
+            width: 100%;
+            padding: 15px;
+            font-size: 17px;
+            color: #04060d;
+            background: linear-gradient(135deg, #00f3ff, #38bdf8);
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.45);
+            margin-bottom: 12px;
+        }
+        .btn-start:hover {
+            box-shadow: 0 0 32px rgba(0, 243, 255, 0.75);
+        }
+        .room-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 11px;
+            font-size: 12px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            color: #e2e8f0;
+        }
+        .btn-secondary:hover {
+            border-color: #00f3ff;
+            color: #00f3ff;
+        }
+        .controls-hint {
+            font-size: 11px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 8px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px 10px;
+            border-radius: 10px;
+        }
+
+        /* ОЙЫН ІШІНДЕГІ HUD ПАНЕЛІ */
+        #hudLayer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
             pointer-events: none;
-            transition: transform 0.04s linear;
+        }
+        .hud-top-left {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .zangar-pill {
+            background: rgba(8, 12, 24, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            border-radius: 12px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(6px);
+        }
+        .kill-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 260px;
+        }
+        .kill-item {
+            background: rgba(15, 23, 42, 0.78);
+            border-left: 3px solid #00f3ff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #f8fafc;
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Оң жақ жоғарғы: 360° Радар + Көшбасшылар тақтасы батырмасы */
+        .hud-top-right {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        #radarCanvas {
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: rgba(6, 12, 24, 0.85);
+            border: 2px solid rgba(0, 243, 255, 0.55);
+            box-shadow: 0 0 18px rgba(0, 243, 255, 0.25);
+        }
+        .hud-mini-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .hud-btn {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .hud-btn:hover {
+            border-color: #00f3ff;
+        }
+
+        /* Төменгі статус (Өмір және Қару) */
+        .hud-bottom-center {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(8, 12, 24, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            padding: 8px 16px;
+            border-radius: 16px;
+            backdrop-filter: blur(8px);
+            pointer-events: auto;
+        }
+        .hp-bar-wrap {
+            width: 110px;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .hp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.15s ease;
+        }
+        .weapon-tabs {
+            display: flex;
+            gap: 6px;
+        }
+        .w-tab {
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .w-tab.active {
+            border-color: #00f3ff;
+            color: #00f3ff;
+            background: rgba(0, 243, 255, 0.15);
+        }
+
+        /* Нысана көздеу кресті (Crosshair) */
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            pointer-events: none;
+        }
+        #crosshair::before, #crosshair::after {
+            content: '';
+            position: absolute;
+            background: #00f3ff;
+            box-shadow: 0 0 6px #00f3ff;
+        }
+        #crosshair::before {
+            top: 11px;
+            left: 2px;
+            width: 20px;
+            height: 2px;
+        }
+        #crosshair::after {
+            left: 11px;
+            top: 2px;
+            width: 2px;
+            height: 20px;
+        }
+
+        /* Снайпер оптикасы (Zoom Overlay) */
+        #sniperScope {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 34%, rgba(2, 6, 15, 0.96) 36%);
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        /* Мобильді сенсорлық басқару */
+        #mobileControls {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+        }
+        #leftJoyZone {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.45);
+            border: 2px solid rgba(0, 243, 255, 0.35);
+            pointer-events: auto;
+        }
+        #leftJoyKnob {
+            position: absolute;
+            top: 36px;
+            left: 36px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0, 243, 255, 0.75);
+            box-shadow: 0 0 12px #00f3ff;
+            pointer-events: none;
+        }
+        .mobile-action-pad {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .m-btn-fire {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: rgba(255, 42, 109, 0.45);
+            border: 2px solid #ff2a6d;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.5);
+        }
+        .m-btn-small {
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid #00f3ff;
+            color: #00f3ff;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        /* Көшбасшылар тақтасы модалы (Leaderboard) */
+        #leaderboardModal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 25;
+            width: 90%;
+            max-width: 400px;
+            background: rgba(9, 13, 26, 0.94);
+            border: 1px solid #00f3ff;
+            border-radius: 20px;
+            padding: 20px;
+            pointer-events: auto;
+        }
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 13px;
+        }
+
+        /* Қалқымалы хабарлама */
+        #toastMsg {
+            position: fixed;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #00f3ff;
+            color: #e0f2fe;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            pointer-events: none;
         }
     </style>
 </head>
-<body class="relative w-screen h-screen flex items-center justify-center bg-slate-950">
+<body>
 
-    <!-- Ойын кенебі (Canvas) -->
-    <canvas id="arenaCanvas" class="absolute inset-0 w-full h-full block z-0 cursor-crosshair"></canvas>
+    <!-- 3D ОЙЫН КЕНЕБІ -->
+    <canvas id="game3d"></canvas>
 
-    <!-- ЖОҒАРҒЫ HUD ПАНЕЛІ (Ойын кезінде) -->
-    <div id="hudPanel" class="hidden absolute top-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-col items-center pointer-events-none">
-        <div class="w-full max-w-4xl flex justify-between items-center gap-2">
-            <!-- 1-Ойыншы (Көк / ZANGAR Blue) -->
-            <div class="flex-1 bg-slate-900/85 backdrop-blur-md border border-cyan-500/40 rounded-2xl p-2.5 sm:px-4 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f3ff]"></span>
-                        <span id="p1NameHud" class="font-zangar text-xs sm:text-sm font-bold text-cyan-300 truncate">СІЗ</span>
-                    </div>
-                    <div class="w-24 sm:w-36 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
-                        <div id="p1HpBar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-all duration-100" style="width: 100%;"></div>
-                    </div>
-                </div>
-                <div id="p1KillsHud" class="font-zangar text-xl sm:text-2xl font-black text-cyan-400">0</div>
-            </div>
+    <!-- СНАЙПЕР ОПТИКАСЫ -->
+    <div id="sniperScope" class="hidden"></div>
 
-            <!-- Орталық: ZANGAR белгісі, Бөлме коды және Мақсат -->
-            <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl px-3 py-2 text-center shrink-0 pointer-events-auto">
-                <div class="font-zangar text-xs sm:text-sm font-black text-white tracking-wider">ZANGAR</div>
-                <div id="hudRoomTag" class="text-[10px] font-zangar text-amber-400 font-bold">SOLO БОТ</div>
-                <div class="text-[9px] text-slate-400">7 ЖЕҢІСКЕ ДЕЙІН</div>
-            </div>
+    <!-- ҚАЛҚЫМАЛЫ ХАБАРЛАМА -->
+    <div id="toastMsg" class="hidden"></div>
 
-            <!-- 2-Ойыншы немесе Бот (Қызыл / Crimson) -->
-            <div class="flex-1 bg-slate-900/85 backdrop-blur-md border border-rose-500/40 rounded-2xl p-2.5 sm:px-4 flex items-center justify-between gap-2">
-                <div id="p2KillsHud" class="font-zangar text-xl sm:text-2xl font-black text-rose-400">0</div>
-                <div class="min-w-0 text-right">
-                    <div class="flex items-center justify-end gap-1.5">
-                        <span id="p2NameHud" class="font-zangar text-xs sm:text-sm font-bold text-rose-300 truncate">БОТ-Z</span>
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
-                    </div>
-                    <div class="w-24 sm:w-36 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5 ml-auto">
-                        <div id="p2HpBar" class="h-full bg-gradient-to-l from-rose-500 to-orange-400 transition-all duration-100 ml-auto" style="width: 100%;"></div>
-                    </div>
-                </div>
-            </div>
+    <!-- БАСТЫ МӘЗІР (MAIN MENU) -->
+    <div id="mainMenu">
+        <div class="badge-top">ТОЛЫҚ 360° 3D КЕҢІСТІК • КӨП АДАМДЫҚ АРЕНА</div>
+        <h1 class="title-main">ZANGAR</h1>
+        <div class="title-sub">3D 360° ARENA</div>
+
+        <div class="form-group">
+            <label class="form-label">
+                <span>Ойыншы лақап аты:</span>
+                <span class="neon-cyan" id="roomBadgeMenu">SOLO / MULTIPLAYER</span>
+            </label>
+            <input id="nickInput" class="input-tech" type="text" maxlength="14" value="ZANGAR_HERO" placeholder="Атыңызды жазыңыз">
         </div>
 
-        <!-- Астыңғы кіші жолақ: Ағымдағы қару, Dash және Батырмалар -->
-        <div class="w-full max-w-4xl flex justify-between items-center mt-2 px-1">
-            <div class="flex items-center gap-2 bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-1.5">
-                <span id="weaponIconHud" class="text-sm">🔫</span>
-                <span id="weaponNameHud" class="font-zangar text-xs font-bold text-amber-300">АВТОМАТ</span>
-                <span class="text-slate-600">|</span>
-                <span id="ammoHud" class="font-zangar text-xs text-slate-300">∞</span>
-            </div>
-
-            <div class="flex items-center gap-2 pointer-events-auto">
-                <button id="toggleTouchBtn" class="bg-slate-900/85 border border-slate-700 hover:border-cyan-400 text-slate-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition" title="Сенсорлық джойстиктер">
-                    🎮 Джойстик
-                </button>
-                <button id="hudMuteBtn" class="bg-slate-900/85 border border-slate-700 hover:border-cyan-400 text-xs px-2.5 py-1.5 rounded-xl transition">
-                    🔊
-                </button>
-                <button id="leaveMatchBtn" class="bg-rose-950/80 border border-rose-500/50 hover:bg-rose-900 text-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
-                    Шығу
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- МОБИЛЬДІ / СЕНСОРЛЫҚ БАСҚАРУ (Қос Джойстик + Dash) -->
-    <div id="touchControls" class="hidden">
-        <!-- Сол жақ: Қозғалу джойстигі -->
-        <div id="moveJoyZone" class="joystick-zone left-5">
-            <div id="moveJoyKnob" class="joystick-knob"></div>
+        <div class="form-group">
+            <label class="form-label">
+                <span>Аренадағы адам саны (Ойыншы + AI):</span>
+                <span class="neon-amber" id="playerCountLabel">8 АДАМ</span>
+            </label>
+            <input id="playerCountSlider" type="range" min="2" max="16" value="8">
         </div>
 
-        <!-- Ортадағы Dash батырмасы -->
-        <button id="mobileDashBtn" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-25 w-16 h-16 rounded-full bg-amber-500/25 border-2 border-amber-400 text-amber-300 font-zangar font-black text-xs shadow-[0_0_18px_rgba(251,191,36,0.4)] active:scale-90">
-            DASH
+        <button id="startArenaBtn" class="btn btn-start">
+            🚀 360° АРЕНАҒА КІРУ
         </button>
 
-        <!-- Оң жақ: Көздеу және Ату джойстигі -->
-        <div id="aimJoyZone" class="joystick-zone right-5 border-rose-500/40">
-            <div id="aimJoyKnob" class="joystick-knob" style="background: radial-gradient(circle, rgba(244, 63, 94, 0.9), rgba(244, 63, 94, 0.3)); box-shadow: 0 0 15px rgba(244, 63, 94, 0.7);"></div>
+        <!-- Онлайн бөлме құру / қосылу (Бір браузердегі қойындылар мен желі үшін) -->
+        <div class="room-row">
+            <button id="hostRoomBtn" class="btn btn-secondary">🌐 Бөлме ашу (Код алу)</button>
+            <input id="roomCodeInput" class="input-tech" style="width: 110px; text-align: center; text-transform: uppercase;" maxlength="5" placeholder="КОД">
+            <button id="joinRoomBtn" class="btn btn-secondary" style="flex: 0.7;">Кіру</button>
+        </div>
+
+        <div class="controls-hint">
+            <b>Компьютер:</b> Экранды басып тышқанмен <b>360°</b> жан-жаққа/жоғары-төмен қарау • <b>WASD</b> жүру • <b>Space</b> секіру • <b>Shift</b> жүгіру • <b>ЛКМ</b> ату • <b>1/2/3</b> қару.<br>
+            <b>Телефон:</b> Сол жақ джойстик — жүру • Оң жақ экранды сырғыту — <b>360°</b> бұрылу.
         </div>
     </div>
 
-    <!-- ҚАЛҚЫМАЛЫ ХАБАРЛАМА (Toast) -->
-    <div id="toastAlert" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-cyan-400 text-cyan-200 px-5 py-2.5 rounded-2xl shadow-2xl font-semibold text-xs sm:text-sm pointer-events-none text-center">
-    </div>
-
-    <!-- БАСТЫ МӘЗІР (Main Menu) -->
-    <div id="mainMenu" class="relative z-30 w-11/12 max-w-md glass-card rounded-3xl p-6 sm:p-8 text-center flex flex-col items-center">
-        <div class="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-[11px] font-bold tracking-widest mb-2">
-            ТАКТИКАЛЫҚ НЕОН ШУТЕР
-        </div>
-        <h1 class="font-zangar text-5xl sm:text-6xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-rose-500 neon-cyan">
-            ZANGAR
-        </h1>
-        <div class="font-zangar text-xs sm:text-sm font-bold tracking-[0.3em] text-rose-400 neon-crimson mt-1 mb-5">
-            ONLINE ARENA 1v1
+    <!-- ОЙЫН ІШІНДЕГІ HUD -->
+    <div id="hudLayer" class="hidden">
+        <!-- Жоғарғы сол жақ: ZANGAR + Ұпай + Kill Feed -->
+        <div class="hud-top-left">
+            <div class="zangar-pill">
+                <span class="neon-cyan" style="font-weight: 900; font-size: 15px;">ZANGAR 360°</span>
+                <span style="color: #475569;">|</span>
+                <span style="font-size: 12px; font-weight: 700;">ӨЛТІРУ: <b id="myKillsHud" class="neon-amber">0</b></span>
+                <span style="color: #475569;">|</span>
+                <span id="roomHudText" style="font-size: 11px; color: #94a3b8;">8 ОЙЫНШЫ</span>
+            </div>
+            <div id="killFeed" class="kill-feed"></div>
         </div>
 
-        <!-- Ойыншы атын енгізу -->
-        <div class="w-full mb-4 text-left">
-            <label class="text-[11px] text-slate-400 font-semibold ml-1">Сіздің лақап атыңыз:</label>
-            <input id="playerNameInput" type="text" maxlength="12" placeholder="ZANGAR_Ойыншы" class="mt-1 w-full bg-slate-950/80 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none transition">
-        </div>
-
-        <!-- Онлайн бөлме ашу немесе қосылу -->
-        <div class="w-full space-y-3 mb-5">
-            <button id="createRoomBtn" class="btn-primary w-full py-3.5 rounded-2xl font-zangar font-bold text-sm sm:text-base text-white tracking-wider flex items-center justify-center gap-2">
-                🌐 БӨЛМЕ АШУ (Досыңды шақыру)
-            </button>
-
-            <div class="flex gap-2">
-                <input id="joinCodeInput" type="text" maxlength="6" placeholder="Бөлме коды (мыс: 4829)" class="flex-1 bg-slate-950/85 border border-slate-700 focus:border-rose-400 rounded-2xl px-3.5 py-3 text-center font-zangar font-bold text-sm uppercase tracking-widest text-amber-300 outline-none">
-                <button id="joinRoomBtn" class="btn-crimson px-5 py-3 rounded-2xl font-zangar font-bold text-xs sm:text-sm text-white shrink-0">
-                    КІРУ
-                </button>
+        <!-- Жоғарғы оң жақ: 360° Радар + Мәзір батырмалары -->
+        <div class="hud-top-right">
+            <canvas id="radarCanvas" width="126" height="126"></canvas>
+            <div class="hud-mini-btns">
+                <button id="toggleLbBtn" class="hud-btn">🏆 Рейтинг</button>
+                <button id="muteHudBtn" class="hud-btn">🔊</button>
+                <button id="exitHudBtn" class="hud-btn" style="border-color: #ff2a6d; color: #ff2a6d;">Шығу</button>
             </div>
         </div>
 
-        <div class="w-full flex items-center gap-3 my-1 mb-4">
-            <div class="h-[1px] flex-1 bg-slate-800"></div>
-            <span class="text-[10px] text-slate-500 uppercase font-bold">Немесе жеке жаттығу</span>
-            <div class="h-[1px] flex-1 bg-slate-800"></div>
-        </div>
+        <!-- Орталық көздеу кресті -->
+        <div id="crosshair"></div>
 
-        <!-- Ботпен ойнау және Дыбыс -->
-        <div class="grid grid-cols-3 gap-2.5 w-full">
-            <button id="soloBotBtn" class="col-span-2 bg-slate-800/90 hover:bg-slate-700 border border-amber-500/40 text-amber-300 py-3 rounded-2xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-                🤖 Ботпен ойнау (Solo)
-            </button>
-            <button id="menuMuteBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 py-3 rounded-2xl font-bold text-xs transition">
-                🔊 Дыбыс
-            </button>
-        </div>
-
-        <div id="connectionStatus" class="mt-4 text-[11px] text-slate-400">
-            Онлайн серверге қосылуда...
-        </div>
-    </div>
-
-    <!-- КҮТУ БӨЛМЕСІ МОДАЛЫ (Waiting Lobby) -->
-    <div id="lobbyModal" class="hidden relative z-30 w-11/12 max-w-md glass-card rounded-3xl p-6 sm:p-8 text-center">
-        <div class="font-zangar text-xs font-bold text-cyan-400 tracking-widest mb-1">ZANGAR ОНЛАЙН БӨЛМЕСІ</div>
-        <h2 class="font-zangar text-2xl font-black text-white mb-2">ДОСЫҢДЫ КҮТУДЕМІЗ...</h2>
-        <p class="text-xs text-slate-400 mb-5">Осы кодты досыңа жібер, ол «Бөлмеге кіру» өрісіне жазсын:</p>
-
-        <div class="bg-slate-950 border-2 border-dashed border-amber-400/70 rounded-2xl p-4 mb-5 flex items-center justify-between gap-3">
-            <div class="text-left">
-                <div class="text-[10px] text-slate-400 uppercase">Бөлме коды</div>
-                <div id="displayRoomCode" class="font-zangar text-3xl sm:text-4xl font-black text-amber-400 tracking-widest">----</div>
-            </div>
-            <button id="copyCodeBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-zangar font-bold text-xs px-4 py-3 rounded-xl transition active:scale-95">
-                📋 КӨШІРУ
-            </button>
-        </div>
-
-        <div class="flex items-center justify-center gap-2 text-xs text-cyan-300 mb-6">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-            <span>Қарсылас қосылған бойда шайқас автоматты түрде басталады</span>
-        </div>
-
-        <button id="cancelLobbyBtn" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 py-3 rounded-2xl font-bold text-xs text-slate-300">
-            ✕ Бөлмені жабу
-        </button>
-    </div>
-
-    <!-- ЖЕҢІС / ЖЕҢІЛІС МОДАЛЫ (Match End) -->
-    <div id="matchEndModal" class="hidden relative z-30 w-11/12 max-w-md glass-card rounded-3xl p-6 sm:p-8 text-center">
-        <div id="matchResultSubtitle" class="font-zangar text-xs font-bold text-cyan-400 tracking-widest mb-1">ШАЙҚАС АЯҚТАЛДЫ</div>
-        <h2 id="matchResultTitle" class="font-zangar text-3xl sm:text-4xl font-black text-white mb-4">ЖЕҢІС!</h2>
-
-        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 mb-6 flex items-center justify-around">
+        <!-- Төменгі статус: HP, Оқ-дәрі және Қару ауыстыру -->
+        <div class="hud-bottom-center">
             <div>
-                <div id="endP1Name" class="text-xs text-cyan-300 font-bold mb-1">СІЗ</div>
-                <div id="endP1Score" class="font-zangar text-3xl font-black text-cyan-400">7</div>
+                <div style="font-size: 11px; font-weight: 800; color: #34d399;">HP: <span id="hpTextHud">100</span></div>
+                <div class="hp-bar-wrap">
+                    <div id="hpBarHud" class="hp-bar-fill" style="width: 100%;"></div>
+                </div>
             </div>
-            <div class="font-zangar text-lg text-slate-600 font-black">VS</div>
-            <div>
-                <div id="endP2Name" class="text-xs text-rose-300 font-bold mb-1">ҚАРСЫЛАС</div>
-                <div id="endP2Score" class="font-zangar text-3xl font-black text-rose-400">4</div>
+
+            <div style="height: 28px; width: 1px; background: #334155;"></div>
+
+            <div class="weapon-tabs">
+                <button class="w-tab active" data-w="0" onclick="selectWeapon(0)">1. АВТОМАТ</button>
+                <button class="w-tab" data-w="1" onclick="selectWeapon(1)">2. ДРОБОВИК</button>
+                <button class="w-tab" data-w="2" onclick="selectWeapon(2)">3. СНАЙПЕР</button>
+            </div>
+
+            <div style="height: 28px; width: 1px; background: #334155;"></div>
+
+            <div style="text-align: right;">
+                <div style="font-size: 10px; color: #94a3b8;">ОҚ-ДӘРІ</div>
+                <div id="ammoTextHud" class="font-mono-tech" style="font-size: 15px; font-weight: 900; color: #fbbf24;">∞</div>
             </div>
         </div>
 
-        <div class="flex flex-col gap-3">
-            <button id="rematchBtn" class="btn-primary py-3.5 rounded-2xl font-zangar font-bold text-base text-white">
-                🔄 ҚАЙТА ОЙНАУ (REMATCH)
-            </button>
-            <button id="endToMenuBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-3 rounded-2xl font-bold text-xs text-slate-300">
-                🏠 Басты мәзірге оралу
-            </button>
+        <!-- Мобильді басқару элементтері -->
+        <div id="mobileControls" class="hidden">
+            <div id="leftJoyZone">
+                <div id="leftJoyKnob"></div>
+            </div>
+            <div class="mobile-action-pad">
+                <div style="display: flex; gap: 8px;">
+                    <button id="mZoomBtn" class="m-btn-small">🔍 ZOOM</button>
+                    <button id="mJumpBtn" class="m-btn-small">⬆️ СЕКІРУ</button>
+                </div>
+                <button id="mFireBtn" class="m-btn-fire">🔥 АТУ</button>
+            </div>
         </div>
     </div>
 
-    <!-- FIREBASE ЖӘНЕ ОЙЫН ЛОГИКАСЫ -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- КӨШБАСШЫЛАР ТАҚТАСЫ (LEADERBOARD) -->
+    <div id="leaderboardModal" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 class="neon-cyan" style="font-size: 16px; font-weight: 900;">🏆 ZANGAR АРЕНА РЕЙТИНГІ</h3>
+            <button id="closeLbBtn" class="hud-btn">✕</button>
+        </div>
+        <div id="lbList"></div>
+    </div>
 
-        // --- 1. FIREBASE БАПТАУЛАРЫ ---
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'zangar-arena-default';
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let firebaseReady = false;
+    <script>
+        /**
+         * ============================================================================
+         * ZANGAR 3D 360° ARENA — ТОЛЫҚ 3D ПЕРСПЕКТИВАЛЫҚ ҚОЗҒАЛТҚЫШ (SOFTWARE 3D)
+         * Ешқандай сыртқы CDN немесе кітапханасыз 100% автономды жұмыс істейді.
+         * ============================================================================
+         */
 
-        async function initFirebase() {
-            const statusEl = document.getElementById('connectionStatus');
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    statusEl.textContent = '⚠️ Офлайн режим (Тек Ботпен ойнау қолжетімді)';
-                    statusEl.className = 'mt-4 text-[11px] text-amber-400';
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-
-                firebaseReady = true;
-                statusEl.textContent = '🟢 Онлайн сервер дайын • Досыңмен ойнауға болады';
-                statusEl.className = 'mt-4 text-[11px] text-emerald-400 font-semibold';
-            } catch (err) {
-                console.error('Firebase init error:', err);
-                statusEl.textContent = '⚠️ Серверге қосылу шектеулі (Solo Бот режимі белсенді)';
-                statusEl.className = 'mt-4 text-[11px] text-amber-400';
-            }
-        }
-
-        // --- 2. WEB AUDIO API ДЫБЫС СИНТЕЗАТОРЫ ---
-        class ArenaSound {
+        // --- 1. WEB AUDIO API ДЫБЫС СИНТЕЗАТОРЫ ---
+        class Sound3D {
             constructor() {
                 this.ctx = null;
                 this.muted = false;
@@ -334,76 +602,64 @@
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume();
             }
-            toggle() {
-                this.muted = !this.muted;
-                return this.muted;
-            }
-            playShoot(weaponType) {
+            playShot(wIdx) {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-
-                if (weaponType === 'shotgun') {
+                if (wIdx === 1) { // Дробовик
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(220, now);
-                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.18);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(now); osc.stop(now + 0.18);
-                } else if (weaponType === 'sniper') {
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                } else if (wIdx === 2) { // Снайпер
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(1200, now);
-                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-                    gain.gain.setValueAtTime(0.16, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(now); osc.stop(now + 0.25);
-                } else if (weaponType === 'plasma') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(950, now);
-                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.11);
-                    gain.gain.setValueAtTime(0.13, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(now); osc.stop(now + 0.11);
-                } else {
-                    // Автомат
+                    osc.frequency.setValueAtTime(1350, now);
+                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.28);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                } else { // Автомат
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(420, now);
-                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.1);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(now); osc.stop(now + 0.1);
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
                 }
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
             }
-            playHit() {
+            playHit(isHeadshot = false) {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(600, now);
-                osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.start(now); osc.stop(now + 0.08);
+                osc.frequency.setValueAtTime(isHeadshot ? 1280 : 620, now);
+                osc.frequency.exponentialRampToValueAtTime(isHeadshot ? 1760 : 240, now + 0.12);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
             }
-            playDash() {
+            playJump() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(200, now);
-                osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.start(now); osc.stop(now + 0.14);
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.15);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
             }
             playPickup() {
                 if (this.muted || !this.ctx) return;
@@ -415,1140 +671,1448 @@
                 osc.frequency.setValueAtTime(880, now + 0.08);
                 gain.gain.setValueAtTime(0.12, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.start(now); osc.stop(now + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
             }
         }
-        const sfx = new ArenaSound();
+        const sfx = new Sound3D();
 
-        // --- 3. АРЕНА КАРТАСЫ ЖӘНЕ ҚАРУЛАР КОНФИГУРАЦИЯСЫ ---
-        // Виртуалды арена өлшемі (барлық құрылғыларда бірдей координаттар болуы үшін)
-        const ARENA_W = 1400;
-        const ARENA_H = 900;
-        const WIN_KILLS = 7;
+        // --- 2. 3D МАТЕМАТИКА ЖӘНЕ КАМЕРА ---
+        const canvas = document.getElementById('game3d');
+        const ctx = canvas.getContext('2d');
+        const radarCanvas = document.getElementById('radarCanvas');
+        const rCtx = radarCanvas.getContext('2d');
 
-        // Тактикалық қабырғалар (Укрытие)
-        const WALLS = [
-            // Орталық қорғаныс блоктары
-            { x: 640, y: 380, w: 120, h: 140, color: '#00f3ff' },
-            // Сол жақ бұрыш тасалары
-            { x: 260, y: 200, w: 150, h: 35, color: '#38bdf8' },
-            { x: 260, y: 200, w: 35, h: 150, color: '#38bdf8' },
-            { x: 260, y: 665, w: 150, h: 35, color: '#38bdf8' },
-            { x: 260, y: 550, w: 35, h: 150, color: '#38bdf8' },
-            // Оң жақ бұрыш тасалары
-            { x: 990, y: 200, w: 150, h: 35, color: '#f43f5e' },
-            { x: 1105, y: 200, w: 35, h: 150, color: '#f43f5e' },
-            { x: 990, y: 665, w: 150, h: 35, color: '#f43f5e' },
-            { x: 1105, y: 550, w: 35, h: 150, color: '#f43f5e' },
-            // Жоғарғы және төменгі ортаңғы тосқауылдар
-            { x: 600, y: 140, w: 200, h: 28, color: '#a855f7' },
-            { x: 600, y: 732, w: 200, h: 28, color: '#a855f7' }
-        ];
+        let W = window.innerWidth;
+        let H = window.innerHeight;
 
-        const WEAPONS = {
-            rifle: { name: 'АВТОМАТ', icon: '🔫', cooldown: 210, speed: 15, damage: 16, spread: 0.05, pellets: 1, color: '#38bdf8', ammo: Infinity },
-            shotgun: { name: 'ДРОБОВИК', icon: '💥', cooldown: 680, speed: 13.5, damage: 13, spread: 0.28, pellets: 5, color: '#fb923c', ammo: 18 },
-            sniper: { name: 'СНАЙПЕР', icon: '🎯', cooldown: 850, speed: 25, damage: 55, spread: 0.0, pellets: 1, color: '#f43f5e', ammo: 10 },
-            plasma: { name: 'ПЛАЗМА', icon: '⚡', cooldown: 135, speed: 14, damage: 13, spread: 0.08, pellets: 1, color: '#c084fc', ammo: 45 }
+        function resize() {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Ойыншының 3D камерасы (x, y — көлденең жазықтық, z — биіктік)
+        const player = {
+            name: 'ZANGAR_HERO',
+            x: 0,
+            y: 0,
+            z: 0,         // Аяқ биіктігі (0 = жер)
+            eyeHeight: 1.75,
+            vz: 0,
+            onGround: true,
+            yaw: 0,       // 0 .. 2*PI (360° көлденең бұрылу)
+            pitch: 0,     // -1.35 .. +1.35 радиан (аспан мен жерге қарау)
+            hp: 100,
+            maxHp: 100,
+            kills: 0,
+            weaponIdx: 0,
+            ammo: [Infinity, 24, 12],
+            lastShot: 0,
+            recoil: 0,
+            walkBob: 0,
+            zoomed: false,
+            hitFlash: 0
         };
 
-        // --- 4. ОЙЫН КҮЙІ (GAME STATE) ---
-        let gameMode = 'MENU'; // MENU, LOBBY, PLAYING, ENDED
-        let isOnline = false;
-        let roomCode = null;
-        let myRole = 'p1'; // 'p1' (Host - Көк) немесе 'p2' (Guest - Қызыл)
-        let roomUnsubscribe = null;
-        let lastSyncTime = 0;
-        let lastProcessedEnemyShotId = '';
+        const WEAPON_SPECS = [
+            { name: 'ZANGAR АВТОМАТ', cooldown: 160, damage: 22, range: 65, spread: 0.025, pellets: 1, color: '#00f3ff' },
+            { name: 'ПЛАЗМА ДРОБОВИК', cooldown: 650, damage: 18, range: 28, spread: 0.11, pellets: 6, color: '#fb923c' },
+            { name: 'РЕЙЛ СНАЙПЕР', cooldown: 850, damage: 75, range: 110, spread: 0.002, pellets: 1, color: '#ff2a6d' }
+        ];
 
-        const canvas = document.getElementById('arenaCanvas');
-        const ctx = canvas.getContext('2d');
-        let viewW = window.innerWidth;
-        let viewH = window.innerHeight;
+        // --- 3. 3D АРЕНА ОБЪЕКТІЛЕРІ (Қабырғалар, Колонналар, Жәшіктер) ---
+        const MAP_HALF = 48; // Арена өлшемі: -48 .. +48 (96x96 метр)
+        const blocks3D = []; // { x, y, z, w, d, h, color, edge }
 
-        // Ойыншылар нысандары
-        function createFighter(id, name, x, y, color) {
-            return {
-                id,
-                name,
-                x, y,
-                radius: 22,
-                angle: 0,
-                hp: 100,
-                maxHp: 100,
-                kills: 0,
-                weapon: 'rifle',
-                ammo: Infinity,
-                lastShot: 0,
-                dashCooldown: 0,
-                dashTimer: 0,
-                dashVx: 0,
-                dashVy: 0,
-                color,
-                invuln: 0
-            };
-        }
+        function buildArenaGeometry() {
+            blocks3D.length = 0;
 
-        let me = createFighter('p1', 'СІЗ', 140, ARENA_H / 2, '#00f3ff');
-        let opponent = createFighter('p2', 'БОТ-Z', ARENA_W - 140, ARENA_H / 2, '#f43f5e');
+            // Сыртқы 4 алып қабырға (Биіктігі 8 метр)
+            blocks3D.push({ x: 0, y: MAP_HALF, z: 0, w: MAP_HALF * 2, d: 2, h: 8, color: '#0b132b', edge: '#00f3ff' });
+            blocks3D.push({ x: 0, y: -MAP_HALF, z: 0, w: MAP_HALF * 2, d: 2, h: 8, color: '#0b132b', edge: '#00f3ff' });
+            blocks3D.push({ x: MAP_HALF, y: 0, z: 0, w: 2, d: MAP_HALF * 2, h: 8, color: '#0b132b', edge: '#ff2a6d' });
+            blocks3D.push({ x: -MAP_HALF, y: 0, z: 0, w: 2, d: MAP_HALF * 2, h: 8, color: '#0b132b', edge: '#ff2a6d' });
 
-        // Арена нысандары
-        let bullets = [];
-        let pickups = [];
-        let particles = [];
-        let floatingTexts = [];
-        let screenShake = 0;
+            // Орталық ZANGAR Мұнарасы (4 колонна)
+            const towerOffsets = [[-8, -8], [8, -8], [-8, 8], [8, 8]];
+            towerOffsets.forEach(([ox, oy]) => {
+                blocks3D.push({ x: ox, y: oy, z: 0, w: 2.6, d: 2.6, h: 7.5, color: '#111936', edge: '#00f3ff' });
+            });
 
-        // Басқару айнымалылары
-        const keys = {};
-        let mouseScreen = { x: viewW / 2, y: viewH / 2 };
-        let mouseDown = false;
-
-        // Мобильді джойстик күйі
-        let touchEnabled = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        let moveJoy = { active: false, id: null, dx: 0, dy: 0 };
-        let aimJoy = { active: false, id: null, dx: 0, dy: 0 };
-
-        // --- 5. КӨМЕКШІ ФУНКЦИЯЛАР ---
-        function showToast(msg) {
-            const el = document.getElementById('toastAlert');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(el._timer);
-            el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
-
-        function resizeCanvas() {
-            viewW = window.innerWidth;
-            viewH = window.innerHeight;
-            canvas.width = viewW;
-            canvas.height = viewH;
-        }
-        window.addEventListener('resize', resizeCanvas);
-
-        function spawnParticles(x, y, color, count = 10) {
-            for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const spd = Math.random() * 5 + 1.5;
-                particles.push({
-                    x, y,
-                    vx: Math.cos(a) * spd,
-                    vy: Math.sin(a) * spd,
-                    size: Math.random() * 3 + 1.5,
-                    color,
-                    alpha: 1,
-                    decay: Math.random() * 0.04 + 0.025
-                });
-            }
-        }
-
-        function spawnDamageText(x, y, text, color = '#ffffff') {
-            floatingTexts.push({
-                x, y,
-                text,
-                color,
-                vy: -1.8,
-                alpha: 1
+            // Тактикалық тасалар мен секіру жәшіктері
+            const coverPositions = [
+                { x: -20, y: 0, w: 3, d: 10, h: 2.8, edge: '#38bdf8' },
+                { x: 20, y: 0, w: 3, d: 10, h: 2.8, edge: '#ff2a6d' },
+                { x: 0, y: -22, w: 10, d: 3, h: 2.8, edge: '#a855f7' },
+                { x: 0, y: 22, w: 10, d: 3, h: 2.8, edge: '#a855f7' },
+                // Секіріп шығуға болатын аласа платформалар
+                { x: -14, y: -14, w: 4, d: 4, h: 1.4, edge: '#fbbf24' },
+                { x: 14, y: 14, w: 4, d: 4, h: 1.4, edge: '#fbbf24' },
+                { x: -14, y: 14, w: 4, d: 4, h: 1.4, edge: '#fbbf24' },
+                { x: 14, y: -14, w: 4, d: 4, h: 1.4, edge: '#fbbf24' },
+                // Қосымша бұрыштық колонналар
+                { x: -32, y: -32, w: 3.5, d: 3.5, h: 6, edge: '#00f3ff' },
+                { x: 32, y: 32, w: 3.5, d: 3.5, h: 6, edge: '#ff2a6d' },
+                { x: -32, y: 32, w: 3.5, d: 3.5, h: 6, edge: '#00f3ff' },
+                { x: 32, y: -32, w: 3.5, d: 3.5, h: 6, edge: '#ff2a6d' }
+            ];
+            coverPositions.forEach(c => {
+                blocks3D.push({ x: c.x, y: c.y, z: 0, w: c.w, d: c.d, h: c.h, color: '#0f172a', edge: c.edge });
             });
         }
 
-        // Шеңбер мен тіктөртбұрыш (қабырға) соқтығысуын тексеру және итеру
-        function resolveWallCollision(entity) {
-            // Арена шекарасы
-            entity.x = Math.max(entity.radius + 12, Math.min(ARENA_W - entity.radius - 12, entity.x));
-            entity.y = Math.max(entity.radius + 12, Math.min(ARENA_H - entity.radius - 12, entity.y));
+        // Аспан жұлдыздары (360° жоғары қарағанда көрінеді)
+        const skyStars = [];
+        for (let i = 0; i < 140; i++) {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.random() * (Math.PI * 0.48) + 0.04; // Горизонттан жоғары
+            skyStars.push({
+                dx: Math.cos(theta) * Math.cos(phi),
+                dy: Math.sin(theta) * Math.cos(phi),
+                dz: Math.sin(phi),
+                size: Math.random() * 2.2 + 0.8,
+                color: Math.random() < 0.3 ? '#00f3ff' : (Math.random() < 0.5 ? '#f8fafc' : '#c084fc')
+            });
+        }
 
-            for (const w of WALLS) {
-                const closestX = Math.max(w.x, Math.min(entity.x, w.x + w.w));
-                const closestY = Math.max(w.y, Math.min(entity.y, w.y + w.h));
-                const dx = entity.x - closestX;
-                const dy = entity.y - closestY;
-                const distSq = dx * dx + dy * dy;
+        // --- 4. 3D АДАМ ПЕРСОНАЖДАРЫ (AI БОТТАР + ОНЛАЙН ОЙЫНШЫЛАР) ---
+        const BOT_NAMES = [
+            'KOKBORI_KZ', 'ALMATY_02', 'SUNKAR_3D', 'BARYS_PRO',
+            'NOMAD_X', 'TULPAR_77', 'BERKUT_VIP', 'ASTANA_01',
+            'ZANGAR_AI', 'SHYMKENT_13', 'TARAZ_08', 'AKTAU_12',
+            'SEMEY_16', 'ATYRAU_06', 'KARAGANDA'
+        ];
+        const BOT_COLORS = ['#ff2a6d', '#a855f7', '#f97316', '#ec4899', '#eab308', '#38bdf8'];
 
-                if (distSq < entity.radius * entity.radius) {
-                    const dist = Math.sqrt(distSq) || 0.01;
-                    const overlap = entity.radius - dist;
-                    entity.x += (dx / dist) * overlap;
-                    entity.y += (dy / dist) * overlap;
-                }
+        let agents = []; // Барлық адам персонаждар (өзімізден басқа)
+        let pickups3D = []; // HP және Ammo кубтары
+        let laserTracers = []; // 3D атыс сәулелері
+        let particles3D = []; // 3D жарылыс ұшқындары
+        let hitMarkerTimer = 0;
+        let hitMarkerHead = false;
+
+        let gameRunning = false;
+        let totalPlayersTarget = 8;
+        let activeRoomChannel = null;
+        let activeRoomCode = null;
+
+        function createHumanAgent(id, name, isRemoteHuman = false) {
+            const spawnAngle = Math.random() * Math.PI * 2;
+            const spawnDist = 18 + Math.random() * 22;
+            return {
+                id,
+                name,
+                isRemoteHuman,
+                x: Math.cos(spawnAngle) * spawnDist,
+                y: Math.sin(spawnAngle) * spawnDist,
+                z: 0,
+                vz: 0,
+                yaw: Math.random() * Math.PI * 2,
+                hp: 100,
+                maxHp: 100,
+                kills: 0,
+                color: isRemoteHuman ? '#00f3ff' : BOT_COLORS[Math.floor(Math.random() * BOT_COLORS.length)],
+                walkPhase: Math.random() * 6,
+                aiStateTimer: 0,
+                moveDirX: 0,
+                moveDirY: 0,
+                shootCooldown: 40 + Math.random() * 60
+            };
+        }
+
+        function initPickups3D() {
+            pickups3D = [
+                { x: 0, y: 0, type: 'hp', active: true, timer: 0 },
+                { x: -24, y: -24, type: 'hp', active: true, timer: 0 },
+                { x: 24, y: 24, type: 'hp', active: true, timer: 0 },
+                { x: -24, y: 24, type: 'ammo', active: true, timer: 0 },
+                { x: 24, y: -24, type: 'ammo', active: true, timer: 0 }
+            ];
+        }
+
+        function startArenaGame() {
+            sfx.init();
+            const rawNick = document.getElementById('nickInput').value.trim();
+            player.name = rawNick || 'ZANGAR_HERO';
+            totalPlayersTarget = parseInt(document.getElementById('playerCountSlider').value, 10) || 8;
+
+            buildArenaGeometry();
+            initPickups3D();
+
+            player.x = 0;
+            player.y = -34;
+            player.z = 0;
+            player.vz = 0;
+            player.yaw = Math.PI / 2;
+            player.pitch = 0;
+            player.hp = 100;
+            player.kills = 0;
+            player.weaponIdx = 0;
+            player.ammo = [Infinity, 24, 12];
+            player.zoomed = false;
+
+            agents = [];
+            const botCount = Math.max(1, totalPlayersTarget - 1);
+            for (let i = 0; i < botCount; i++) {
+                const bName = BOT_NAMES[i % BOT_NAMES.length];
+                agents.push(createHumanAgent(`bot_${i}`, bName, false));
+            }
+
+            laserTracers = [];
+            particles3D = [];
+            document.getElementById('killFeed').innerHTML = '';
+
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('hudLayer').classList.remove('hidden');
+            document.getElementById('sniperScope').classList.add('hidden');
+
+            const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            document.getElementById('mobileControls').classList.toggle('hidden', !isTouch);
+
+            document.getElementById('roomHudText').textContent = activeRoomCode
+                ? `БӨЛМЕ: ${activeRoomCode} (${totalPlayersTarget} АДАМ)`
+                : `${totalPlayersTarget} АДАМ`;
+
+            updateHudStats();
+            gameRunning = true;
+
+            // Компьютерде Pointer Lock сұрау (360° еркін бұрылу үшін)
+            if (!isTouch && canvas.requestPointerLock) {
+                try {
+                    canvas.requestPointerLock();
+                } catch (e) {}
             }
         }
 
-        function pointInWall(x, y) {
-            for (const w of WALLS) {
-                if (x >= w.x && x <= w.x + w.w && y >= w.y && y <= w.y + w.h) {
+        // --- 5. ОНЛАЙН БӨЛМЕ (BROADCAST CHANNEL — БІР БРАУЗЕРДЕГІ ҚОЙЫНДЫЛАР АРАСЫНДА) ---
+        function setupRoomChannel(code) {
+            if (activeRoomChannel) activeRoomChannel.close();
+            activeRoomCode = code;
+            if (typeof BroadcastChannel === 'undefined') return;
+
+            activeRoomChannel = new BroadcastChannel(`zangar_3d_room_${code}`);
+            activeRoomChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg || !gameRunning) return;
+
+                if (msg.type === 'sync_player') {
+                    let remote = agents.find(a => a.id === msg.id);
+                    if (!remote) {
+                        // Егер жаңа тірі ойыншы қосылса, бір ботты алмастырады
+                        const botIdx = agents.findIndex(a => !a.isRemoteHuman);
+                        if (botIdx !== -1) agents.splice(botIdx, 1);
+                        remote = createHumanAgent(msg.id, msg.name, true);
+                        agents.push(remote);
+                        showToast(`🌐 ${msg.name} 3D аренаға қосылды!`);
+                    }
+                    remote.x = msg.x;
+                    remote.y = msg.y;
+                    remote.z = msg.z;
+                    remote.yaw = msg.yaw;
+                    remote.hp = msg.hp;
+                    remote.kills = msg.kills;
+                } else if (msg.type === 'shot') {
+                    laserTracers.push({
+                        x1: msg.x1, y1: msg.y1, z1: msg.z1,
+                        x2: msg.x2, y2: msg.y2, z2: msg.z2,
+                        color: '#00f3ff',
+                        life: 1.0
+                    });
+                }
+            };
+        }
+
+        // --- 6. ФИЗИКА ЖӘНЕ СОҚТЫҒЫСУ ---
+        function checkHorizontalCollision(nx, ny, radius = 0.65) {
+            if (Math.abs(nx) > MAP_HALF - 1.5 || Math.abs(ny) > MAP_HALF - 1.5) return true;
+            for (const b of blocks3D) {
+                // Егер ойыншы блоктың үстіне секіріп шыққан болса, кедергі жасамайды
+                if (player.z >= b.h - 0.15) continue;
+                const halfW = b.w / 2 + radius;
+                const halfD = b.d / 2 + radius;
+                if (Math.abs(nx - b.x) < halfW && Math.abs(ny - b.y) < halfD) {
                     return true;
                 }
             }
             return false;
         }
 
-        // --- 6. ОНЛАЙН МУЛЬТИПЛЕЕР (FIREBASE FIRESTORE) ---
-        function generateRoomCode() {
-            return Math.floor(1000 + Math.random() * 9000).toString();
+        function getFloorHeightAt(x, y, currentZ) {
+            let maxFloor = 0;
+            for (const b of blocks3D) {
+                if (b.h > 4) continue; // Биік қабырғаларға шығуға болмайды
+                const halfW = b.w / 2 + 0.4;
+                const halfD = b.d / 2 + 0.4;
+                if (Math.abs(x - b.x) < halfW && Math.abs(y - b.y) < halfD) {
+                    if (currentZ >= b.h - 0.35 && b.h > maxFloor) {
+                        maxFloor = b.h;
+                    }
+                }
+            }
+            return maxFloor;
         }
 
-        function getRoomDocRef(code) {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'zangar_rooms', code);
+        // --- 7. 3D ПРОЕКЦИЯ ЖӘНЕ РЕНДЕРИНГ ҚОЗҒАЛТҚЫШЫ ---
+        function project3D(wx, wy, wz) {
+            // Камераның әлемдегі орны
+            const camX = player.x;
+            const camY = player.y;
+            const camZ = player.z + player.eyeHeight + Math.sin(player.walkBob) * 0.045;
+
+            const dx = wx - camX;
+            const dy = wy - camY;
+            const dz = wz - camZ;
+
+            // 1. Көлденең айналу (Yaw — 360°)
+            const cosY = Math.cos(player.yaw);
+            const sinY = Math.sin(player.yaw);
+            const forward = dx * cosY + dy * sinY;
+            const right = dx * sinY - dy * cosY;
+            const up = dz;
+
+            // 2. Тік айналу (Pitch — жоғары/төмен 360° шолу)
+            const cosP = Math.cos(player.pitch);
+            const sinP = Math.sin(player.pitch);
+            const depth = forward * cosP + up * sinP;
+            const vert = up * cosP - forward * sinP;
+
+            if (depth <= 0.12) return null; // Камераның артындағы нүктелер
+
+            const fovScale = (player.zoomed ? 1.85 : 0.92) * Math.min(W, H);
+            const sx = W / 2 + (right / depth) * fovScale;
+            const sy = H / 2 - (vert / depth) * fovScale;
+
+            return { sx, sy, depth, scale: fovScale / depth };
         }
 
-        async function createOnlineRoom() {
-            sfx.init();
-            if (!firebaseReady || !currentUser) {
-                showToast('Онлайн сервер қосылмаған. Ботпен ойнап көріңіз!');
-                return;
+        // Жақын жазықтықпен қию (Near-plane clipping — сызықтар экранда бүлінбеуі үшін)
+        function projectSegment3D(p1, p2) {
+            const camX = player.x;
+            const camY = player.y;
+            const camZ = player.z + player.eyeHeight;
+
+            function toCamSpace(p) {
+                const dx = p.x - camX;
+                const dy = p.y - camY;
+                const dz = p.z - camZ;
+                const cosY = Math.cos(player.yaw);
+                const sinY = Math.sin(player.yaw);
+                const f = dx * cosY + dy * sinY;
+                const r = dx * sinY - dy * cosY;
+                const u = dz;
+                const cosP = Math.cos(player.pitch);
+                const sinP = Math.sin(player.pitch);
+                return {
+                    depth: f * cosP + u * sinP,
+                    right: r,
+                    vert: u * cosP - f * sinP
+                };
             }
 
-            const rawName = document.getElementById('playerNameInput').value.trim();
-            const pName = rawName || 'ZANGAR_1';
-            roomCode = generateRoomCode();
-            myRole = 'p1';
-            isOnline = true;
+            let c1 = toCamSpace(p1);
+            let c2 = toCamSpace(p2);
+            const near = 0.2;
 
-            const roomRef = getRoomDocRef(roomCode);
-            const initialRoomData = {
-                status: 'waiting',
-                createdAt: Date.now(),
-                p1: {
-                    uid: currentUser.uid,
-                    name: pName,
-                    x: 150,
-                    y: ARENA_H / 2,
-                    angle: 0,
-                    hp: 100,
-                    kills: 0,
-                    weapon: 'rifle',
-                    lastShotId: '',
-                    shotAngle: 0,
-                    shotWeapon: 'rifle'
-                },
-                p2: null,
-                pickups: generateInitialPickups()
+            if (c1.depth < near && c2.depth < near) return null;
+
+            if (c1.depth < near) {
+                const t = (near - c1.depth) / (c2.depth - c1.depth);
+                c1 = {
+                    depth: near,
+                    right: c1.right + (c2.right - c1.right) * t,
+                    vert: c1.vert + (c2.vert - c1.vert) * t
+                };
+            } else if (c2.depth < near) {
+                const t = (near - c2.depth) / (c1.depth - c2.depth);
+                c2 = {
+                    depth: near,
+                    right: c2.right + (c1.right - c2.right) * t,
+                    vert: c2.vert + (c1.vert - c2.vert) * t
+                };
+            }
+
+            const fovScale = (player.zoomed ? 1.85 : 0.92) * Math.min(W, H);
+            return {
+                x1: W / 2 + (c1.right / c1.depth) * fovScale,
+                y1: H / 2 - (c1.vert / c1.depth) * fovScale,
+                x2: W / 2 + (c2.right / c2.depth) * fovScale,
+                y2: H / 2 - (c2.vert / c2.depth) * fovScale
             };
-
-            try {
-                await setDoc(roomRef, initialRoomData);
-                document.getElementById('mainMenu').classList.add('hidden');
-                document.getElementById('displayRoomCode').textContent = roomCode;
-                document.getElementById('lobbyModal').classList.remove('hidden');
-                gameMode = 'LOBBY';
-
-                listenToRoom(roomCode);
-            } catch (e) {
-                console.error('Create room error:', e);
-                showToast('Бөлме ашу кезінде қате шықты!');
-            }
         }
 
-        async function joinOnlineRoom() {
-            sfx.init();
-            if (!firebaseReady || !currentUser) {
-                showToast('Онлайн сервер қосылмаған!');
-                return;
-            }
-
-            const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-            if (code.length < 4) {
-                showToast('4 таңбалы бөлме кодын енгізіңіз!');
-                return;
-            }
-
-            const rawName = document.getElementById('playerNameInput').value.trim();
-            const pName = rawName || 'ZANGAR_2';
-
-            try {
-                const roomRef = getRoomDocRef(code);
-                const snap = await getDoc(roomRef);
-
-                if (!snap.exists()) {
-                    showToast('Мұндай бөлме табылмады!');
-                    return;
-                }
-
-                const data = snap.data();
-                if (data.status !== 'waiting' && data.p2 && data.p2.uid !== currentUser.uid) {
-                    showToast('Бұл бөлме толып қалған!');
-                    return;
-                }
-
-                roomCode = code;
-                myRole = 'p2';
-                isOnline = true;
-
-                await updateDoc(roomRef, {
-                    status: 'playing',
-                    p2: {
-                        uid: currentUser.uid,
-                        name: pName,
-                        x: ARENA_W - 150,
-                        y: ARENA_H / 2,
-                        angle: Math.PI,
-                        hp: 100,
-                        kills: 0,
-                        weapon: 'rifle',
-                        lastShotId: '',
-                        shotAngle: Math.PI,
-                        shotWeapon: 'rifle'
-                    }
-                });
-
-                listenToRoom(roomCode);
-            } catch (e) {
-                console.error('Join room error:', e);
-                showToast('Бөлмеге кіру мүмкін болмады!');
-            }
-        }
-
-        function listenToRoom(code) {
-            if (roomUnsubscribe) roomUnsubscribe();
-            const roomRef = getRoomDocRef(code);
-
-            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
-                if (!snap.exists()) {
-                    if (gameMode === 'PLAYING' || gameMode === 'LOBBY') {
-                        showToast('Бөлме жабылды.');
-                        exitToMainMenu();
-                    }
-                    return;
-                }
-
-                const data = snap.data();
-
-                // Екі ойыншы да дайын болғанда матчты бастау
-                if (data.status === 'playing' && gameMode === 'LOBBY') {
-                    document.getElementById('lobbyModal').classList.add('hidden');
-                    startMatch(true, data);
-                } else if (data.status === 'playing' && gameMode === 'MENU') {
-                    document.getElementById('mainMenu').classList.add('hidden');
-                    startMatch(true, data);
-                }
-
-                // Ойын барысында қарсылас деректерін жаңарту
-                if (gameMode === 'PLAYING' && data.p1 && data.p2) {
-                    const remoteData = myRole === 'p1' ? data.p2 : data.p1;
-                    const myServerData = myRole === 'p1' ? data.p1 : data.p2;
-
-                    opponent.name = remoteData.name;
-                    opponent.targetX = remoteData.x;
-                    opponent.targetY = remoteData.y;
-                    opponent.angle = remoteData.angle;
-                    opponent.hp = remoteData.hp;
-                    opponent.kills = remoteData.kills;
-                    opponent.weapon = remoteData.weapon || 'rifle';
-
-                    // Егер қарсылас оқ атса, оны экранда көрсету
-                    if (remoteData.lastShotId && remoteData.lastShotId !== lastProcessedEnemyShotId) {
-                        lastProcessedEnemyShotId = remoteData.lastShotId;
-                        fireWeaponBullets(opponent, remoteData.shotAngle, remoteData.shotWeapon, false);
-                    }
-
-                    // Қарсылас маған тигізгенін тексеру (Server-synced HP/Kills)
-                    if (myServerData.kills > me.kills) {
-                        me.kills = myServerData.kills;
-                    }
-
-                    if (data.pickups) {
-                        pickups = data.pickups;
-                    }
-
-                    updateHudUI();
-                    checkMatchWinner();
-                }
-            }, (err) => {
-                console.error('Snapshot listener error:', err);
-            });
-        }
-
-        async function syncMyStateToFirebase(shotPayload = null) {
-            if (!isOnline || !firebaseReady || !roomCode || gameMode !== 'PLAYING') return;
-            const now = performance.now();
-            if (!shotPayload && now - lastSyncTime < 65) return; // ~15 рет/сек синхрондау
-            lastSyncTime = now;
-
-            const roomRef = getRoomDocRef(roomCode);
-            const updateObj = {};
-            updateObj[`${myRole}.x`] = Math.round(me.x);
-            updateObj[`${myRole}.y`] = Math.round(me.y);
-            updateObj[`${myRole}.angle`] = Number(me.angle.toFixed(2));
-            updateObj[`${myRole}.hp`] = me.hp;
-            updateObj[`${myRole}.kills`] = me.kills;
-            updateObj[`${myRole}.weapon`] = me.weapon;
-
-            if (shotPayload) {
-                updateObj[`${myRole}.lastShotId`] = shotPayload.id;
-                updateObj[`${myRole}.shotAngle`] = Number(shotPayload.angle.toFixed(2));
-                updateObj[`${myRole}.shotWeapon`] = shotPayload.weapon;
-            }
-
-            try {
-                await updateDoc(roomRef, updateObj);
-            } catch (e) {
-                // Желі кідірісін елемеу
-            }
-        }
-
-        // --- 7. МАТЧТЫ БАСТАУ ЖӘНЕ АЯҚТАУ ---
-        function generateInitialPickups() {
-            return [
-                { id: 'pk_center', type: 'sniper', x: ARENA_W / 2, y: 260, active: true, respawnTimer: 0 },
-                { id: 'pk_bottom', type: 'shotgun', x: ARENA_W / 2, y: ARENA_H - 260, active: true, respawnTimer: 0 },
-                { id: 'pk_left', type: 'heal', x: 450, y: ARENA_H / 2, active: true, respawnTimer: 0 },
-                { id: 'pk_right', type: 'heal', x: ARENA_W - 450, y: ARENA_H / 2, active: true, respawnTimer: 0 },
-                { id: 'pk_plasma', type: 'plasma', x: ARENA_W / 2, y: ARENA_H / 2 - 120, active: true, respawnTimer: 0 }
-            ];
-        }
-
-        function startMatch(onlineMode, roomData = null) {
-            sfx.init();
-            isOnline = onlineMode;
-            bullets = [];
-            particles = [];
-            floatingTexts = [];
-            screenShake = 0;
-
-            const rawName = document.getElementById('playerNameInput').value.trim();
-            const myCustomName = rawName || 'ZANGAR_Ойыншы';
-
-            if (isOnline && roomData) {
-                if (myRole === 'p1') {
-                    me = createFighter('p1', roomData.p1.name, 150, ARENA_H / 2, '#00f3ff');
-                    opponent = createFighter('p2', roomData.p2.name, ARENA_W - 150, ARENA_H / 2, '#f43f5e');
-                } else {
-                    me = createFighter('p2', roomData.p2.name, ARENA_W - 150, ARENA_H / 2, '#00f3ff');
-                    opponent = createFighter('p1', roomData.p1.name, 150, ARENA_H / 2, '#f43f5e');
-                }
-                opponent.targetX = opponent.x;
-                opponent.targetY = opponent.y;
-                pickups = roomData.pickups || generateInitialPickups();
-                document.getElementById('hudRoomTag').textContent = `БӨЛМЕ: ${roomCode}`;
-            } else {
-                // Solo Бот режимі
-                myRole = 'p1';
-                me = createFighter('p1', myCustomName, 150, ARENA_H / 2, '#00f3ff');
-                opponent = createFighter('p2', 'БОТ-ZANGAR', ARENA_W - 150, ARENA_H / 2, '#f43f5e');
-                pickups = generateInitialPickups();
-                document.getElementById('hudRoomTag').textContent = 'SOLO БОТ';
-            }
-
-            document.getElementById('mainMenu').classList.add('hidden');
-            document.getElementById('matchEndModal').classList.add('hidden');
-            document.getElementById('hudPanel').classList.remove('hidden');
-            document.getElementById('touchControls').classList.toggle('hidden', !touchEnabled);
-
-            updateHudUI();
-            gameMode = 'PLAYING';
-        }
-
-        function updateHudUI() {
-            document.getElementById('p1NameHud').textContent = me.name;
-            document.getElementById('p1KillsHud').textContent = me.kills;
-            document.getElementById('p1HpBar').style.width = `${Math.max(0, me.hp)}%`;
-
-            document.getElementById('p2NameHud').textContent = opponent.name;
-            document.getElementById('p2KillsHud').textContent = opponent.kills;
-            document.getElementById('p2HpBar').style.width = `${Math.max(0, opponent.hp)}%`;
-
-            const wObj = WEAPONS[me.weapon] || WEAPONS.rifle;
-            document.getElementById('weaponIconHud').textContent = wObj.icon;
-            document.getElementById('weaponNameHud').textContent = wObj.name;
-            document.getElementById('ammoHud').textContent = wObj.ammo === Infinity ? '∞' : me.ammo;
-        }
-
-        function checkMatchWinner() {
-            if (gameMode !== 'PLAYING') return;
-            if (me.kills >= WIN_KILLS || opponent.kills >= WIN_KILLS) {
-                gameMode = 'ENDED';
-                const iWon = me.kills >= WIN_KILLS;
-
-                document.getElementById('hudPanel').classList.add('hidden');
-                document.getElementById('touchControls').classList.add('hidden');
-
-                const titleEl = document.getElementById('matchResultTitle');
-                const subEl = document.getElementById('matchResultSubtitle');
-                if (iWon) {
-                    titleEl.textContent = 'ZANGAR ЖЕҢІСІ!';
-                    titleEl.className = 'font-zangar text-3xl sm:text-4xl font-black text-cyan-400 neon-cyan mb-4';
-                    subEl.textContent = 'СІЗ АРЕНА ЧЕМПИОНЫ АТАНДЫҢЫЗ';
-                } else {
-                    titleEl.textContent = 'ЖЕҢІЛІС';
-                    titleEl.className = 'font-zangar text-3xl sm:text-4xl font-black text-rose-500 neon-crimson mb-4';
-                    subEl.textContent = 'ҚАРСЫЛАС БАСЫМ ТҮСТІ';
-                }
-
-                document.getElementById('endP1Name').textContent = me.name;
-                document.getElementById('endP1Score').textContent = me.kills;
-                document.getElementById('endP2Name').textContent = opponent.name;
-                document.getElementById('endP2Score').textContent = opponent.kills;
-
-                document.getElementById('matchEndModal').classList.remove('hidden');
-            }
-        }
-
-        function exitToMainMenu() {
-            if (roomUnsubscribe) {
-                roomUnsubscribe();
-                roomUnsubscribe = null;
-            }
-            if (isOnline && roomCode && myRole === 'p1' && firebaseReady) {
-                deleteDoc(getRoomDocRef(roomCode)).catch(() => {});
-            }
-            isOnline = false;
-            roomCode = null;
-            gameMode = 'MENU';
-
-            document.getElementById('hudPanel').classList.add('hidden');
-            document.getElementById('lobbyModal').classList.add('hidden');
-            document.getElementById('matchEndModal').classList.add('hidden');
-            document.getElementById('touchControls').classList.add('hidden');
-            document.getElementById('mainMenu').classList.remove('hidden');
-        }
-
-        // --- 8. АТЫС, DASH ЖӘНЕ БОТ ЖАСАНДЫ ИНТЕЛЛЕКТІ ---
-        function fireWeaponBullets(shooter, aimAngle, weaponKey, isLocalOwner) {
-            const w = WEAPONS[weaponKey] || WEAPONS.rifle;
-            sfx.playShoot(weaponKey);
-
-            for (let i = 0; i < w.pellets; i++) {
-                const offset = w.pellets > 1
-                    ? ((i / (w.pellets - 1)) - 0.5) * w.spread
-                    : (Math.random() - 0.5) * w.spread;
-                const finalAngle = aimAngle + offset;
-
-                bullets.push({
-                    x: shooter.x + Math.cos(finalAngle) * 28,
-                    y: shooter.y + Math.sin(finalAngle) * 28,
-                    vx: Math.cos(finalAngle) * w.speed,
-                    vy: Math.sin(finalAngle) * w.speed,
-                    damage: w.damage,
-                    color: isLocalOwner ? '#00f3ff' : '#f43f5e',
-                    ownerLocal: isLocalOwner,
-                    life: 95
-                });
-            }
-        }
-
-        function attemptPlayerShoot() {
-            if (gameMode !== 'PLAYING') return;
-            const now = performance.now();
-            const w = WEAPONS[me.weapon] || WEAPONS.rifle;
-            if (now - me.lastShot < w.cooldown) return;
-            me.lastShot = now;
-
-            fireWeaponBullets(me, me.angle, me.weapon, true);
-
-            if (w.ammo !== Infinity) {
-                me.ammo--;
-                if (me.ammo <= 0) {
-                    me.weapon = 'rifle';
-                    me.ammo = Infinity;
-                    showToast('Патрон таусылды • Автоматқа ауысты');
-                }
-                updateHudUI();
-            }
-
-            if (isOnline) {
-                syncMyStateToFirebase({
-                    id: `${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-                    angle: me.angle,
-                    weapon: me.weapon
-                });
-            }
-        }
-
-        function triggerPlayerDash() {
-            if (gameMode !== 'PLAYING' || me.dashCooldown > 0) return;
-            sfx.playDash();
-            me.dashTimer = 10;
-            me.dashCooldown = 90; // 1.5 сек
-            me.dashVx = Math.cos(me.angle) * 16;
-            me.dashVy = Math.sin(me.angle) * 16;
-            spawnParticles(me.x, me.y, '#00f3ff', 12);
-        }
-
-        // Боттың ақылды қимылы (Solo режим үшін)
-        let botAiTimer = 0;
-        let botMoveDir = { x: 0, y: 1 };
-
-        function updateSoloBot() {
-            botAiTimer++;
-            const dx = me.x - opponent.x;
-            const dy = me.y - opponent.y;
-            const dist = Math.hypot(dx, dy);
-            const targetAngle = Math.atan2(dy, dx);
-
-            // Бұрылу
-            opponent.angle = targetAngle;
-
-            // Қозғалу (қашықтықты сақтау және жалтару)
-            if (botAiTimer % 45 === 0) {
-                const strafeAngle = targetAngle + (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
-                const approach = dist > 480 ? 0.6 : dist < 240 ? -0.5 : 0.1;
-                botMoveDir.x = Math.cos(strafeAngle) + Math.cos(targetAngle) * approach;
-                botMoveDir.y = Math.sin(strafeAngle) + Math.sin(targetAngle) * approach;
-                const len = Math.hypot(botMoveDir.x, botMoveDir.y) || 1;
-                botMoveDir.x /= len;
-                botMoveDir.y /= len;
-            }
-
-            opponent.x += botMoveDir.x * 4.2;
-            opponent.y += botMoveDir.y * 4.2;
-            resolveWallCollision(opponent);
-
-            // Оқ ату
-            const now = performance.now();
-            const w = WEAPONS[opponent.weapon] || WEAPONS.rifle;
-            if (now - opponent.lastShot > w.cooldown * 1.45 && dist < 750) {
-                opponent.lastShot = now;
-                const inaccuracy = (Math.random() - 0.5) * 0.16;
-                fireWeaponBullets(opponent, opponent.angle + inaccuracy, opponent.weapon, false);
-            }
-        }
-
-        function respawnFighter(fighter, isMe) {
-            fighter.hp = 100;
-            fighter.weapon = 'rifle';
-            fighter.ammo = Infinity;
-            fighter.invuln = 90;
-            if (isMe) {
-                fighter.x = myRole === 'p1' ? 140 : ARENA_W - 140;
-                fighter.y = Math.random() < 0.5 ? 160 : ARENA_H - 160;
-            } else {
-                fighter.x = ARENA_W - 140;
-                fighter.y = Math.random() < 0.5 ? 160 : ARENA_H - 160;
-            }
-            spawnParticles(fighter.x, fighter.y, fighter.color, 22);
-        }
-
-        // --- 9. НЕГІЗГІ ОЙЫН ЦИКЛІ (UPDATE) ---
-        function updateGame() {
-            if (gameMode !== 'PLAYING') return;
-
-            if (screenShake > 0) screenShake *= 0.85;
-            if (screenShake < 0.2) screenShake = 0;
-
-            if (me.dashCooldown > 0) me.dashCooldown--;
-            if (me.invuln > 0) me.invuln--;
-            if (opponent.invuln > 0) opponent.invuln--;
-
-            // 1. Ойыншы қозғалысы (Пернетақта немесе Джойстик)
-            if (me.dashTimer > 0) {
-                me.dashTimer--;
-                me.x += me.dashVx;
-                me.y += me.dashVy;
-            } else {
-                let mx = 0, my = 0;
-                if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-                if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-                if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-                if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-
-                if (moveJoy.active) {
-                    mx = moveJoy.dx;
-                    my = moveJoy.dy;
-                }
-
-                if (mx !== 0 || my !== 0) {
-                    const len = Math.hypot(mx, my);
-                    const norm = len > 1 ? 1 / len : 1;
-                    me.x += mx * norm * 5.4;
-                    me.y += my * norm * 5.4;
-                }
-            }
-            resolveWallCollision(me);
-
-            // 2. Көздеу бұрышы (Тышқан немесе Оң джойстик)
-            if (aimJoy.active && (Math.abs(aimJoy.dx) > 0.15 || Math.abs(aimJoy.dy) > 0.15)) {
-                me.angle = Math.atan2(aimJoy.dy, aimJoy.dx);
-                attemptPlayerShoot();
-            } else if (!touchEnabled) {
-                // Камера ығысуын ескере отырып тышқанға бағыттау
-                const cam = getCameraTransform();
-                const worldMouseX = (mouseScreen.x - cam.offsetX) / cam.scale;
-                const worldMouseY = (mouseScreen.y - cam.offsetY) / cam.scale;
-                me.angle = Math.atan2(worldMouseY - me.y, worldMouseX - me.x);
-            }
-
-            if (mouseDown) {
-                attemptPlayerShoot();
-            }
-
-            // 3. Қарсыласты жаңарту (Онлайн интерполяция немесе Solo Бот)
-            if (isOnline) {
-                if (opponent.targetX !== undefined) {
-                    opponent.x += (opponent.targetX - opponent.x) * 0.25;
-                    opponent.y += (opponent.targetY - opponent.y) * 0.25;
-                }
-                syncMyStateToFirebase();
-            } else {
-                updateSoloBot();
-            }
-
-            // 4. Пикаптарды (Қару мен Аптечка) жинау
-            pickups.forEach(pk => {
-                if (!pk.active) {
-                    if (!isOnline || myRole === 'p1') {
-                        pk.respawnTimer--;
-                        if (pk.respawnTimer <= 0) pk.active = true;
-                    }
-                    return;
-                }
-
-                if (Math.hypot(me.x - pk.x, me.y - pk.y) < me.radius + 22) {
-                    sfx.playPickup();
-                    pk.active = false;
-                    pk.respawnTimer = 600; // 10 сек кейін қайта шығады
-
-                    if (pk.type === 'heal') {
-                        me.hp = Math.min(100, me.hp + 40);
-                        spawnDamageText(me.x, me.y - 25, '+40 HP', '#10b981');
-                        showToast('💚 Аптечка алынды (+40 HP)');
-                    } else {
-                        me.weapon = pk.type;
-                        me.ammo = WEAPONS[pk.type].ammo;
-                        const wName = WEAPONS[pk.type].name;
-                        spawnDamageText(me.x, me.y - 25, wName, '#fbbf24');
-                        showToast(`⚡ Жаңа қару: ${wName}`);
-                    }
-                    updateHudUI();
-                    if (isOnline) {
-                        updateDoc(getRoomDocRef(roomCode), { pickups }).catch(() => {});
-                    }
-                }
-            });
-
-            // 5. Оқтарды жаңарту және соқтығысулар
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                const b = bullets[i];
-                b.x += b.vx;
-                b.y += b.vy;
-                b.life--;
-
-                // Қабырғаға немесе шетке тию
-                if (b.life <= 0 || b.x < 10 || b.x > ARENA_W - 10 || b.y < 10 || b.y > ARENA_H - 10 || pointInWall(b.x, b.y)) {
-                    spawnParticles(b.x, b.y, b.color, 6);
-                    bullets.splice(i, 1);
-                    continue;
-                }
-
-                // Менің оғым қарсыласқа тиді ме?
-                if (b.ownerLocal && opponent.invuln <= 0 && Math.hypot(b.x - opponent.x, b.y - opponent.y) < opponent.radius + 6) {
-                    sfx.playHit();
-                    spawnParticles(b.x, b.y, '#f43f5e', 12);
-                    spawnDamageText(opponent.x, opponent.y - 20, `-${b.damage}`, '#fbbf24');
-                    bullets.splice(i, 1);
-
-                    if (!isOnline) {
-                        opponent.hp -= b.damage;
-                        if (opponent.hp <= 0) {
-                            me.kills++;
-                            screenShake = 14;
-                            spawnParticles(opponent.x, opponent.y, '#f43f5e', 30);
-                            respawnFighter(opponent, false);
-                            checkMatchWinner();
-                        }
-                        updateHudUI();
-                    }
-                    continue;
-                }
-
-                // Қарсылас оғы маған тиді ме?
-                if (!b.ownerLocal && me.invuln <= 0 && Math.hypot(b.x - me.x, b.y - me.y) < me.radius + 6) {
-                    sfx.playHit();
-                    screenShake = 8;
-                    spawnParticles(b.x, b.y, '#00f3ff', 12);
-                    spawnDamageText(me.x, me.y - 20, `-${b.damage}`, '#f43f5e');
-                    bullets.splice(i, 1);
-
-                    me.hp -= b.damage;
-                    if (me.hp <= 0) {
-                        opponent.kills++;
-                        screenShake = 16;
-                        spawnParticles(me.x, me.y, '#00f3ff', 30);
-                        respawnFighter(me, true);
-                        checkMatchWinner();
-                    }
-                    updateHudUI();
-                    if (isOnline) syncMyStateToFirebase();
-                }
-            }
-
-            // 6. Бөлшектер мен қалқымалы сандар
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.alpha -= p.decay;
-                if (p.alpha <= 0) particles.splice(i, 1);
-            }
-
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                const ft = floatingTexts[i];
-                ft.y += ft.vy;
-                ft.alpha -= 0.025;
-                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
-            }
-        }
-
-        // --- 10. ГРАФИКАНЫ САЛУ (RENDER) ---
-        function getCameraTransform() {
-            // Аренаны экранға әдемі сыйғызу немесе ойыншыға фокустау
-            const scaleX = viewW / ARENA_W;
-            const scaleY = viewH / ARENA_H;
-            const fitScale = Math.min(scaleX, scaleY);
-
-            // Мобильді экранда ойыншыны жақынырақ көрсету (Zoom)
-            const scale = viewW < 768 ? Math.max(fitScale, 0.72) : fitScale * 0.96;
-
-            let offsetX = (viewW - ARENA_W * scale) / 2;
-            let offsetY = (viewH - ARENA_H * scale) / 2;
-
-            if (viewW < 768 && gameMode === 'PLAYING') {
-                offsetX = viewW / 2 - me.x * scale;
-                offsetY = viewH / 2 - me.y * scale;
-                offsetX = Math.min(20, Math.max(viewW - ARENA_W * scale - 20, offsetX));
-                offsetY = Math.min(60, Math.max(viewH - ARENA_H * scale - 20, offsetY));
-            }
-
-            return { scale, offsetX, offsetY };
-        }
-
-        function drawFighter(f) {
-            ctx.save();
-            ctx.translate(f.x, f.y);
-
-            if (f.invuln > 0 && Math.floor(performance.now() / 60) % 2 === 0) {
-                ctx.globalAlpha = 0.45;
-            }
-
-            // Ойыншы аты
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = 'bold 13px Inter';
-            ctx.textAlign = 'center';
-            ctx.fillText(f.name, 0, -34);
-
-            // Бұрылу
-            ctx.rotate(f.angle);
-
-            ctx.shadowBlur = 16;
-            ctx.shadowColor = f.color;
-
-            // Қару ұңғысы
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(10, -4, 24, 8);
-            ctx.fillStyle = f.color;
-            ctx.fillRect(26, -3, 8, 6);
-
-            // Жауынгер корпусы
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = f.color;
-            ctx.lineWidth = 3.5;
+        function draw3DLine(p1, p2, color, lineWidth = 1.5) {
+            const seg = projectSegment3D(p1, p2);
+            if (!seg) return;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
             ctx.beginPath();
-            ctx.arc(0, 0, f.radius, 0, Math.PI * 2);
+            ctx.moveTo(seg.x1, seg.y1);
+            ctx.lineTo(seg.x2, seg.y2);
+            ctx.stroke();
+        }
+
+        // 3D Блокты (қабырға/жәшік) салу
+        function renderBlock3D(b) {
+            const hw = b.w / 2;
+            const hd = b.d / 2;
+            const z0 = b.z;
+            const z1 = b.z + b.h;
+
+            // Блоктың 8 төбесі
+            const v = [
+                { x: b.x - hw, y: b.y - hd, z: z0 }, // 0
+                { x: b.x + hw, y: b.y - hd, z: z0 }, // 1
+                { x: b.x + hw, y: b.y + hd, z: z0 }, // 2
+                { x: b.x - hw, y: b.y + hd, z: z0 }, // 3
+                { x: b.x - hw, y: b.y - hd, z: z1 }, // 4
+                { x: b.x + hw, y: b.y - hd, z: z1 }, // 5
+                { x: b.x + hw, y: b.y + hd, z: z1 }, // 6
+                { x: b.x - hw, y: b.y + hd, z: z1 }  // 7
+            ];
+
+            // 6 жағы (Faces)
+            const faces = [
+                { idx: [0, 1, 5, 4], shade: 0.85 },
+                { idx: [1, 2, 6, 5], shade: 0.72 },
+                { idx: [2, 3, 7, 6], shade: 0.85 },
+                { idx: [3, 0, 4, 7], shade: 0.72 },
+                { idx: [4, 5, 6, 7], shade: 1.0 }   // Төбесі (Top)
+            ];
+
+            faces.forEach(f => {
+                const pts = f.idx.map(i => project3D(v[i].x, v[i].y, v[i].z));
+                if (pts.some(p => p === null)) return;
+
+                ctx.fillStyle = f.shade === 1.0 ? '#162040' : b.color;
+                ctx.strokeStyle = b.edge;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].sx, pts[0].sy);
+                for (let k = 1; k < pts.length; k++) {
+                    ctx.lineTo(pts[k].sx, pts[k].sy);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        // 3D АДАМ ПЕРСОНАЖЫН САЛУ (Бас, Визор, Дене, Қол-аяқ, Қару, HP жолағы)
+        function renderHumanCharacter3D(agent) {
+            const baseProj = project3D(agent.x, agent.y, agent.z);
+            if (!baseProj) return;
+
+            const s = baseProj.scale;
+            const cx = baseProj.sx;
+            const groundY = baseProj.sy;
+
+            // Адам бойы ~1.85м
+            const headProj = project3D(agent.x, agent.y, agent.z + 1.85);
+            const topY = headProj ? headProj.sy : groundY - s * 1.85;
+            const totalH = Math.max(10, groundY - topY);
+
+            const bodyW = totalH * 0.32;
+            const headR = totalH * 0.13;
+            const legH = totalH * 0.42;
+            const torsoH = totalH * 0.36;
+
+            // Жүгіргенде аяқ-қол тербелісі
+            const swing = Math.sin(agent.walkPhase) * (totalH * 0.08);
+
+            ctx.save();
+
+            // 1. Жердегі көлеңке
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(cx, groundY, bodyW * 0.75, bodyW * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Аяқтар (Сол және Оң)
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = Math.max(2, bodyW * 0.28);
+            ctx.lineCap = 'round';
+
+            // Сол аяқ
+            ctx.beginPath();
+            ctx.moveTo(cx - bodyW * 0.24, groundY - legH);
+            ctx.lineTo(cx - bodyW * 0.28, groundY - Math.max(0, swing));
+            ctx.stroke();
+
+            // Оң аяқ
+            ctx.beginPath();
+            ctx.moveTo(cx + bodyW * 0.24, groundY - legH);
+            ctx.lineTo(cx + bodyW * 0.28, groundY - Math.max(0, -swing));
+            ctx.stroke();
+
+            // 3. Дене (Кибер бронь)
+            const torsoTopY = groundY - legH - torsoH;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = agent.color;
+            ctx.lineWidth = Math.max(1.5, totalH * 0.018);
+
+            ctx.beginPath();
+            ctx.roundRect(cx - bodyW / 2, torsoTopY, bodyW, torsoH, 4);
             ctx.fill();
             ctx.stroke();
 
-            // Ішкі бағыттаушы визор
-            ctx.fillStyle = f.color;
+            // Кеудедегі ZANGAR неон белгісі
+            ctx.fillStyle = agent.color;
+            ctx.fillRect(cx - bodyW * 0.22, torsoTopY + torsoH * 0.25, bodyW * 0.44, torsoH * 0.14);
+
+            // 4. Қолдар және Қару
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = Math.max(2, bodyW * 0.22);
             ctx.beginPath();
-            ctx.moveTo(12, 0);
-            ctx.lineTo(-4, -8);
-            ctx.lineTo(-4, 8);
+            ctx.moveTo(cx - bodyW * 0.52, torsoTopY + torsoH * 0.18);
+            ctx.lineTo(cx - bodyW * 0.62, torsoTopY + torsoH * 0.65 - swing * 0.5);
+            ctx.moveTo(cx + bodyW * 0.52, torsoTopY + torsoH * 0.18);
+            ctx.lineTo(cx + bodyW * 0.62, torsoTopY + torsoH * 0.55);
+            ctx.stroke();
+
+            // Қолдағы қару ұңғысы
+            ctx.fillStyle = '#00f3ff';
+            ctx.fillRect(cx + bodyW * 0.35, torsoTopY + torsoH * 0.45, bodyW * 0.45, Math.max(2, totalH * 0.035));
+
+            // 5. Бас және Неон Визор (Headshot аймағы)
+            const headCenterY = torsoTopY - headR * 1.05;
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = agent.color;
+            ctx.lineWidth = Math.max(1.5, totalH * 0.018);
+            ctx.beginPath();
+            ctx.arc(cx, headCenterY, headR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Жарқыраған көзілдірік-визор
+            ctx.fillStyle = '#00f3ff';
+            ctx.fillRect(cx - headR * 0.65, headCenterY - headR * 0.22, headR * 1.3, headR * 0.36);
+
+            // 6. Аты мен HP жолағы (Төбесінде)
+            if (baseProj.depth < 55) {
+                const tagY = headCenterY - headR - 14;
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(agent.name, cx, tagY - 6);
+
+                const barW = Math.max(32, bodyW * 1.2);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.fillRect(cx - barW / 2, tagY, barW, 4);
+                ctx.fillStyle = agent.hp > 40 ? '#10b981' : '#ff2a6d';
+                ctx.fillRect(cx - barW / 2, tagY, barW * (agent.hp / agent.maxHp), 4);
+            }
+
+            ctx.restore();
+        }
+
+        // 3D Аспан, Горизонт және Неон Торлы Еденді салу
+        function renderWorldEnvironment() {
+            // 1. Аспан мен жердің горизонт сызығы (Pitch бұрышына байланысты жылжиды!)
+            const fovScale = (player.zoomed ? 1.85 : 0.92) * Math.min(W, H);
+            const horizonY = H / 2 + Math.tan(player.pitch) * fovScale;
+
+            // Аспан градиенті
+            const skyGrad = ctx.createLinearGradient(0, Math.min(0, horizonY - 400), 0, Math.max(H, horizonY));
+            skyGrad.addColorStop(0, '#02040a');
+            skyGrad.addColorStop(0.55, '#091128');
+            skyGrad.addColorStop(1, '#162044');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 360° Аспан жұлдыздары
+            skyStars.forEach(st => {
+                const p = project3D(
+                    player.x + st.dx * 200,
+                    player.y + st.dy * 200,
+                    player.z + player.eyeHeight + st.dz * 200
+                );
+                if (!p) return;
+                ctx.fillStyle = st.color;
+                ctx.beginPath();
+                ctx.arc(p.sx, p.sy, st.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Аспандағы алып ZANGAR Кибер-Күні (Солтүстік бағытта жоғарыда)
+            const sunProj = project3D(player.x, player.y + 180, player.z + 75);
+            if (sunProj) {
+                ctx.save();
+                const sunR = Math.max(20, sunProj.scale * 24);
+                const sGrad = ctx.createLinearGradient(0, sunProj.sy - sunR, 0, sunProj.sy + sunR);
+                sGrad.addColorStop(0, '#fbbf24');
+                sGrad.addColorStop(0.5, '#ff2a6d');
+                sGrad.addColorStop(1, '#7c3aed');
+                ctx.fillStyle = sGrad;
+                ctx.beginPath();
+                ctx.arc(sunProj.sx, sunProj.sy, sunR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 2. Еден жазықтығы (Горизонттан төмен)
+            const clampedHorizon = Math.max(0, Math.min(H, horizonY));
+            if (clampedHorizon < H) {
+                const floorGrad = ctx.createLinearGradient(0, clampedHorizon, 0, H);
+                floorGrad.addColorStop(0, '#0a1022');
+                floorGrad.addColorStop(1, '#04060d');
+                ctx.fillStyle = floorGrad;
+                ctx.fillRect(0, clampedHorizon, W, H - clampedHorizon);
+            }
+
+            // 3. 3D Неон еден торы (Grid Lines)
+            const gridStep = 6;
+            for (let gx = -MAP_HALF; gx <= MAP_HALF; gx += gridStep) {
+                draw3DLine(
+                    { x: gx, y: -MAP_HALF, z: 0 },
+                    { x: gx, y: MAP_HALF, z: 0 },
+                    'rgba(0, 243, 255, 0.14)',
+                    1
+                );
+            }
+            for (let gy = -MAP_HALF; gy <= MAP_HALF; gy += gridStep) {
+                draw3DLine(
+                    { x: -MAP_HALF, y: gy, z: 0 },
+                    { x: MAP_HALF, y: gy, z: 0 },
+                    'rgba(0, 243, 255, 0.14)',
+                    1
+                );
+            }
+        }
+
+        // Қолдағы 3D Қару моделін салу (First-Person Viewmodel)
+        function renderFirstPersonWeapon() {
+            if (player.zoomed && player.weaponIdx === 2) return; // Снайпер зумында қару жасырылады
+
+            const spec = WEAPON_SPECS[player.weaponIdx];
+            const bobX = Math.cos(player.walkBob) * 8;
+            const bobY = Math.abs(Math.sin(player.walkBob)) * 8 + player.recoil * 22;
+
+            const baseX = W * 0.72 + bobX;
+            const baseY = H * 0.86 + bobY;
+
+            ctx.save();
+            ctx.translate(baseX, baseY);
+
+            // Қару корпусы (Перспективалық 3D пішін)
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = spec.color;
+            ctx.lineWidth = 2.5;
+
+            ctx.beginPath();
+            ctx.moveTo(-35, 110);
+            ctx.lineTo(-95, -55);
+            ctx.lineTo(-65, -70);
+            ctx.lineTo(25, 110);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Неон қуат жолағы
+            ctx.fillStyle = spec.color;
+            ctx.beginPath();
+            ctx.moveTo(-55, 25);
+            ctx.lineTo(-82, -45);
+            ctx.lineTo(-74, -48);
+            ctx.lineTo(-46, 22);
             ctx.closePath();
             ctx.fill();
 
+            // Атқан кездегі от жарқылы (Muzzle Flash)
+            if (player.recoil > 0.55) {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(-84, -68, 22 + Math.random() * 12, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
             ctx.restore();
         }
 
-        function renderGame() {
-            ctx.fillStyle = '#05070f';
-            ctx.fillRect(0, 0, viewW, viewH);
+        // 360° Радар / Мини-картаны салу
+        function renderRadar() {
+            const size = 126;
+            const center = size / 2;
+            const radarScale = (size / 2 - 8) / MAP_HALF;
 
-            const cam = getCameraTransform();
-            ctx.save();
+            rCtx.clearRect(0, 0, size, size);
 
-            if (screenShake > 0) {
-                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-            }
+            // Радар шеңберлері
+            rCtx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
+            rCtx.lineWidth = 1;
+            rCtx.beginPath();
+            rCtx.arc(center, center, size * 0.25, 0, Math.PI * 2);
+            rCtx.stroke();
 
-            ctx.translate(cam.offsetX, cam.offsetY);
-            ctx.scale(cam.scale, cam.scale);
+            // Ойыншының 360° көру конусы
+            rCtx.save();
+            rCtx.translate(center, center);
+            rCtx.fillStyle = 'rgba(0, 243, 255, 0.16)';
+            rCtx.beginPath();
+            rCtx.moveTo(0, 0);
+            rCtx.arc(0, 0, 48, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55);
+            rCtx.closePath();
+            rCtx.fill();
+            rCtx.restore();
 
-            // Арена едені мен кибер тор
-            ctx.fillStyle = '#080c1a';
-            ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+            // Жаулар нүктелері (Ойыншының бұрылысына қарай айналады)
+            const cosY = Math.cos(player.yaw);
+            const sinY = Math.sin(player.yaw);
 
-            ctx.strokeStyle = 'rgba(0, 243, 255, 0.06)';
-            ctx.lineWidth = 1.5;
-            for (let x = 0; x <= ARENA_W; x += 50) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ARENA_H); ctx.stroke();
-            }
-            for (let y = 0; y <= ARENA_H; y += 50) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(ARENA_W, y); ctx.stroke();
-            }
+            agents.forEach(ag => {
+                const dx = ag.x - player.x;
+                const dy = ag.y - player.y;
+                const forward = dx * cosY + dy * sinY;
+                const right = dx * sinY - dy * cosY;
 
-            // Орталық ZANGAR эмблемасы (еденде)
-            ctx.save();
-            ctx.translate(ARENA_W / 2, ARENA_H / 2);
-            ctx.strokeStyle = 'rgba(0, 243, 255, 0.12)';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(0, 0, 140, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(0, 243, 255, 0.08)';
-            ctx.font = '900 34px Orbitron';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('ZANGAR', 0, 0);
-            ctx.restore();
+                const rx = center + right * radarScale;
+                const ry = center - forward * radarScale;
 
-            // Арена сыртқы шекарасы
-            ctx.strokeStyle = '#00f3ff';
-            ctx.lineWidth = 5;
-            ctx.strokeRect(0, 0, ARENA_W, ARENA_H);
-
-            // Тактикалық қабырғалар
-            WALLS.forEach(w => {
-                ctx.save();
-                ctx.shadowBlur = 14;
-                ctx.shadowColor = w.color;
-                ctx.fillStyle = '#0f172a';
-                ctx.strokeStyle = w.color;
-                ctx.lineWidth = 2.5;
-                ctx.fillRect(w.x, w.y, w.w, w.h);
-                ctx.strokeRect(w.x, w.y, w.w, w.h);
-                ctx.restore();
+                if (Math.hypot(rx - center, ry - center) < center - 5) {
+                    rCtx.fillStyle = ag.isRemoteHuman ? '#00f3ff' : '#ff2a6d';
+                    rCtx.beginPath();
+                    rCtx.arc(rx, ry, 3.5, 0, Math.PI * 2);
+                    rCtx.fill();
+                }
             });
 
-            // Пикаптар (Қару және Аптечка)
-            const pulse = Math.sin(performance.now() * 0.006) * 3;
-            pickups.forEach(pk => {
+            // Ортадағы ойыншы нүктесі
+            rCtx.fillStyle = '#ffffff';
+            rCtx.beginPath();
+            rCtx.arc(center, center, 4, 0, Math.PI * 2);
+            rCtx.fill();
+        }
+
+        // --- 8. АТУ ЖӘНЕ HEADSHOT МЕХАНИКАСЫ (3D RAYCAST HITSCAN) ---
+        function shootWeapon3D() {
+            if (!gameRunning) return;
+            const now = performance.now();
+            const spec = WEAPON_SPECS[player.weaponIdx];
+
+            if (now - player.lastShot < spec.cooldown) return;
+            if (player.ammo[player.weaponIdx] <= 0) {
+                selectWeapon(0);
+                return;
+            }
+
+            player.lastShot = now;
+            player.recoil = 1.0;
+            sfx.playShot(player.weaponIdx);
+
+            if (player.ammo[player.weaponIdx] !== Infinity) {
+                player.ammo[player.weaponIdx]--;
+                updateHudStats();
+            }
+
+            // Ойыншының 3D көздеу векторы (Yaw және Pitch ескеріледі!)
+            const dirX = Math.cos(player.yaw) * Math.cos(player.pitch);
+            const dirY = Math.sin(player.yaw) * Math.cos(player.pitch);
+            const dirZ = Math.sin(player.pitch);
+
+            const eyeX = player.x;
+            const eyeY = player.y;
+            const eyeZ = player.z + player.eyeHeight;
+
+            for (let p = 0; p < spec.pellets; p++) {
+                const sx = dirX + (Math.random() - 0.5) * spec.spread;
+                const sy = dirY + (Math.random() - 0.5) * spec.spread;
+                const sz = dirZ + (Math.random() - 0.5) * spec.spread;
+                const len = Math.hypot(sx, sy, sz) || 1;
+                const rx = sx / len;
+                const ry = sy / len;
+                const rz = sz / len;
+
+                let hitDist = spec.range;
+                let hitAgent = null;
+                let isHeadshot = false;
+
+                // Сәуле бойымен қадамдап тексеру (Қабырға мен Адамдар)
+                for (let d = 1.0; d <= spec.range; d += 0.45) {
+                    const px = eyeX + rx * d;
+                    const py = eyeY + ry * d;
+                    const pz = eyeZ + rz * d;
+
+                    // Жерге немесе қабырғаға тию
+                    if (pz <= 0 || Math.abs(px) >= MAP_HALF || Math.abs(py) >= MAP_HALF) {
+                        hitDist = d;
+                        break;
+                    }
+
+                    let hitWall = false;
+                    for (const b of blocks3D) {
+                        if (pz >= b.z && pz <= b.z + b.h &&
+                            Math.abs(px - b.x) <= b.w / 2 &&
+                            Math.abs(py - b.y) <= b.d / 2) {
+                            hitWall = true;
+                            break;
+                        }
+                    }
+                    if (hitWall) {
+                        hitDist = d;
+                        break;
+                    }
+
+                    // 3D Адам персонаждарына тиюін тексеру
+                    for (const ag of agents) {
+                        const horizDist = Math.hypot(px - ag.x, py - ag.y);
+                        if (horizDist <= 0.58 && pz >= ag.z && pz <= ag.z + 2.0) {
+                            hitDist = d;
+                            hitAgent = ag;
+                            // Егер оқ 1.52м биіктіктен жоғары (Бас аймағына) тисе — HEADSHOT!
+                            if (pz >= ag.z + 1.52) {
+                                isHeadshot = true;
+                            }
+                            break;
+                        }
+                    }
+                    if (hitAgent) break;
+                }
+
+                const endX = eyeX + rx * hitDist;
+                const endY = eyeY + ry * hitDist;
+                const endZ = eyeZ + rz * hitDist;
+
+                laserTracers.push({
+                    x1: eyeX + rx * 0.8,
+                    y1: eyeY + ry * 0.8,
+                    z1: eyeZ - 0.15,
+                    x2: endX,
+                    y2: endY,
+                    z2: endZ,
+                    color: spec.color,
+                    life: 1.0
+                });
+
+                if (activeRoomChannel) {
+                    activeRoomChannel.postMessage({
+                        type: 'shot',
+                        x1: eyeX, y1: eyeY, z1: eyeZ,
+                        x2: endX, y2: endY, z2: endZ
+                    });
+                }
+
+                // Ұшқындар
+                for (let k = 0; k < 6; k++) {
+                    particles3D.push({
+                        x: endX, y: endY, z: endZ,
+                        vx: (Math.random() - 0.5) * 0.25,
+                        vy: (Math.random() - 0.5) * 0.25,
+                        vz: Math.random() * 0.2,
+                        color: hitAgent ? (isHeadshot ? '#fbbf24' : '#ff2a6d') : spec.color,
+                        life: 1.0
+                    });
+                }
+
+                if (hitAgent) {
+                    const dmg = isHeadshot ? spec.damage * 2 : spec.damage;
+                    hitAgent.hp -= dmg;
+                    hitMarkerTimer = 12;
+                    hitMarkerHead = isHeadshot;
+                    sfx.playHit(isHeadshot);
+
+                    if (hitAgent.hp <= 0) {
+                        player.kills++;
+                        updateHudStats();
+                        addKillFeedEntry(player.name, hitAgent.name, isHeadshot);
+
+                        // Қайта тірілту (Respawn)
+                        const a = Math.random() * Math.PI * 2;
+                        const dist = 20 + Math.random() * 20;
+                        hitAgent.x = Math.cos(a) * dist;
+                        hitAgent.y = Math.sin(a) * dist;
+                        hitAgent.hp = 100;
+                    }
+                }
+            }
+        }
+
+        function addKillFeedEntry(killer, victim, headshot) {
+            const feed = document.getElementById('killFeed');
+            const item = document.createElement('div');
+            item.className = 'kill-item';
+            item.innerHTML = `${killer} ${headshot ? '🎯 <span style="color:#fbbf24;">HEADSHOT</span>' : '🔫'} ${victim}`;
+            feed.prepend(item);
+            if (feed.children.length > 4) feed.lastChild.remove();
+            setTimeout(() => item.remove(), 4500);
+        }
+
+        function updateHudStats() {
+            document.getElementById('myKillsHud').textContent = player.kills;
+            document.getElementById('hpTextHud').textContent = Math.max(0, Math.round(player.hp));
+            document.getElementById('hpBarHud').style.width = `${Math.max(0, player.hp)}%`;
+            const ammoVal = player.ammo[player.weaponIdx];
+            document.getElementById('ammoTextHud').textContent = ammoVal === Infinity ? '∞' : ammoVal;
+        }
+
+        window.selectWeapon = function(idx) {
+            player.weaponIdx = idx;
+            if (idx !== 2) {
+                player.zoomed = false;
+                document.getElementById('sniperScope').classList.add('hidden');
+            }
+            document.querySelectorAll('.w-tab').forEach((el, i) => {
+                el.classList.toggle('active', i === idx);
+            });
+            updateHudStats();
+        };
+
+        // --- 9. ОЙЫН КҮЙІН ЖАҢАРТУ ЦИКЛІ ---
+        const keys = {};
+        let joyMove = { active: false, dx: 0, dy: 0 };
+
+        function updateSimulation() {
+            if (!gameRunning) return;
+
+            if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - 0.09);
+            if (hitMarkerTimer > 0) hitMarkerTimer--;
+            if (player.hitFlash > 0) player.hitFlash = Math.max(0, player.hitFlash - 0.04);
+
+            // 1. Пернетақтамен бұрылу (Егер тышқансыз ойнаса)
+            const turnSpeed = 0.045;
+            if (keys['ArrowLeft']) player.yaw += turnSpeed;
+            if (keys['ArrowRight']) player.yaw -= turnSpeed;
+            if (keys['ArrowUp']) player.pitch = Math.min(1.35, player.pitch + turnSpeed * 0.8);
+            if (keys['ArrowDown']) player.pitch = Math.max(-1.35, player.pitch - turnSpeed * 0.8);
+
+            // 2. Жүру (WASD немесе Сол жақ джойстик)
+            let forwardInput = 0;
+            let strafeInput = 0;
+            if (keys['KeyW']) forwardInput += 1;
+            if (keys['KeyS']) forwardInput -= 1;
+            if (keys['KeyD']) strafeInput += 1;
+            if (keys['KeyA']) strafeInput -= 1;
+
+            if (joyMove.active) {
+                forwardInput = -joyMove.dy;
+                strafeInput = joyMove.dx;
+            }
+
+            const speed = (keys['ShiftLeft'] || keys['ShiftRight']) ? 0.34 : 0.21;
+            if (forwardInput !== 0 || strafeInput !== 0) {
+                const len = Math.hypot(forwardInput, strafeInput);
+                const fNorm = forwardInput / len;
+                const sNorm = strafeInput / len;
+
+                const cosY = Math.cos(player.yaw);
+                const sinY = Math.sin(player.yaw);
+
+                const moveX = (cosY * fNorm + sinY * sNorm) * speed;
+                const moveY = (sinY * fNorm - cosY * sNorm) * speed;
+
+                if (!checkHorizontalCollision(player.x + moveX, player.y)) player.x += moveX;
+                if (!checkHorizontalCollision(player.x, player.y + moveY)) player.y += moveY;
+
+                player.walkBob += 0.22;
+            }
+
+            // 3. Секіру және Гравитация (Z осі)
+            const floorZ = getFloorHeightAt(player.x, player.y, player.z);
+            player.z += player.vz;
+            if (player.z > floorZ) {
+                player.vz -= 0.018; // Гравитация
+                player.onGround = false;
+            } else {
+                player.z = floorZ;
+                player.vz = 0;
+                player.onGround = true;
+            }
+
+            // 4. Пикаптарды жинау
+            pickups3D.forEach(pk => {
+                if (!pk.active) {
+                    pk.timer--;
+                    if (pk.timer <= 0) pk.active = true;
+                    return;
+                }
+                if (Math.hypot(player.x - pk.x, player.y - pk.y) < 1.8 && Math.abs(player.z) < 1.5) {
+                    pk.active = false;
+                    pk.timer = 500;
+                    sfx.playPickup();
+                    if (pk.type === 'hp') {
+                        player.hp = Math.min(100, player.hp + 45);
+                        showToast('💚 +45 HP Қалпына келтірілді!');
+                    } else {
+                        player.ammo[1] += 16;
+                        player.ammo[2] += 8;
+                        showToast('📦 Дробовик және Снайпер оқтары толтырылды!');
+                    }
+                    updateHudStats();
+                }
+            });
+
+            // 5. AI Боттарды жаңарту
+            agents.forEach(ag => {
+                if (ag.isRemoteHuman) {
+                    ag.walkPhase += 0.15;
+                    return;
+                }
+
+                ag.aiStateTimer--;
+                const dx = player.x - ag.x;
+                const dy = player.y - ag.y;
+                const distToPlayer = Math.hypot(dx, dy);
+
+                if (ag.aiStateTimer <= 0) {
+                    ag.aiStateTimer = 50 + Math.floor(Math.random() * 60);
+                    const angleToPlayer = Math.atan2(dy, dx);
+                    const strafe = (Math.random() - 0.5) * 2.2;
+                    const moveAngle = distToPlayer > 14 ? angleToPlayer + strafe * 0.4 : angleToPlayer + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1);
+                    ag.moveDirX = Math.cos(moveAngle);
+                    ag.moveDirY = Math.sin(moveAngle);
+                }
+
+                const botSpeed = 0.11;
+                const nx = ag.x + ag.moveDirX * botSpeed;
+                const ny = ag.y + ag.moveDirY * botSpeed;
+                if (Math.abs(nx) < MAP_HALF - 2 && Math.abs(ny) < MAP_HALF - 2) {
+                    ag.x = nx;
+                    ag.y = ny;
+                    ag.walkPhase += 0.18;
+                } else {
+                    ag.moveDirX *= -1;
+                    ag.moveDirY *= -1;
+                }
+
+                // Боттың ойыншыға атуы
+                ag.shootCooldown--;
+                if (ag.shootCooldown <= 0 && distToPlayer < 36) {
+                    ag.shootCooldown = 75 + Math.floor(Math.random() * 65);
+                    laserTracers.push({
+                        x1: ag.x, y1: ag.y, z1: ag.z + 1.35,
+                        x2: player.x + (Math.random() - 0.5) * 1.6,
+                        y2: player.y + (Math.random() - 0.5) * 1.6,
+                        z2: player.z + 1.3,
+                        color: ag.color,
+                        life: 1.0
+                    });
+
+                    // Тию ықтималдығы
+                    if (Math.random() < 0.35) {
+                        player.hp -= 9;
+                        player.hitFlash = 0.45;
+                        updateHudStats();
+                        if (player.hp <= 0) {
+                            player.hp = 100;
+                            player.x = (Math.random() - 0.5) * 50;
+                            player.y = (Math.random() - 0.5) * 50;
+                            ag.kills++;
+                            addKillFeedEntry(ag.name, player.name, false);
+                            showToast(`⚠️ ${ag.name} сізді жойды! Қайта тірілдіңіз.`);
+                            updateHudStats();
+                        }
+                    }
+                }
+            });
+
+            // 6. Лазер сәулелері мен бөлшектерді өшіру
+            for (let i = laserTracers.length - 1; i >= 0; i--) {
+                laserTracers[i].life -= 0.08;
+                if (laserTracers[i].life <= 0) laserTracers.splice(i, 1);
+            }
+            for (let i = particles3D.length - 1; i >= 0; i--) {
+                const pt = particles3D[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.z += pt.vz;
+                pt.vz -= 0.01;
+                pt.life -= 0.05;
+                if (pt.life <= 0) particles3D.splice(i, 1);
+            }
+
+            // Онлайн қойындыларға өз орнын жіберу
+            if (activeRoomChannel && Math.random() < 0.35) {
+                activeRoomChannel.postMessage({
+                    type: 'sync_player',
+                    id: 'local_user',
+                    name: player.name,
+                    x: player.x,
+                    y: player.y,
+                    z: player.z,
+                    yaw: player.yaw,
+                    hp: player.hp,
+                    kills: player.kills
+                });
+            }
+        }
+
+        // --- 10. БАСТЫ РЕНДЕР ЦИКЛІ (3D SCENE COMPOSITING) ---
+        function renderScene() {
+            if (!gameRunning) {
+                // Басты мәзір фонында баяу 360° айналатын 3D арена
+                player.yaw += 0.004;
+                player.pitch = Math.sin(performance.now() * 0.0006) * 0.18;
+            }
+
+            // 1. Аспан, 360° жұлдыздар және торлы еден
+            renderWorldEnvironment();
+
+            // 2. Барлық 3D нысандарды (Қабырғалар, Пикаптар, Адамдар) қашықтық бойынша сұрыптау (Painter's Algorithm)
+            const renderQueue = [];
+
+            blocks3D.forEach(b => {
+                const dist = Math.hypot(b.x - player.x, b.y - player.y);
+                renderQueue.push({ type: 'block', dist, obj: b });
+            });
+
+            agents.forEach(ag => {
+                const dist = Math.hypot(ag.x - player.x, ag.y - player.y);
+                renderQueue.push({ type: 'human', dist, obj: ag });
+            });
+
+            pickups3D.forEach(pk => {
                 if (!pk.active) return;
+                const dist = Math.hypot(pk.x - player.x, pk.y - player.y);
+                renderQueue.push({ type: 'pickup', dist, obj: pk });
+            });
+
+            // Алыстан жақынға қарай сұрыптау
+            renderQueue.sort((a, b) => b.dist - a.dist);
+
+            renderQueue.forEach(item => {
+                if (item.type === 'block') {
+                    renderBlock3D(item.obj);
+                } else if (item.type === 'human') {
+                    renderHumanCharacter3D(item.obj);
+                } else if (item.type === 'pickup') {
+                    const pk = item.obj;
+                    const floatZ = 0.65 + Math.sin(performance.now() * 0.005) * 0.2;
+                    const p = project3D(pk.x, pk.y, floatZ);
+                    if (p) {
+                        const r = Math.max(6, p.scale * 0.45);
+                        ctx.fillStyle = pk.type === 'hp' ? '#10b981' : '#fbbf24';
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.5;
+                        ctx.fillRect(p.sx - r, p.sy - r, r * 2, r * 2);
+                        ctx.strokeRect(p.sx - r, p.sy - r, r * 2, r * 2);
+                    }
+                }
+            });
+
+            // 3. 3D Лазер сәулелері
+            laserTracers.forEach(tr => {
                 ctx.save();
-                ctx.translate(pk.x, pk.y);
-                const isHeal = pk.type === 'heal';
-                const col = isHeal ? '#10b981' : '#fbbf24';
-
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = col;
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                ctx.strokeStyle = col;
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(0, 0, 20 + pulse, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '18px Inter';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(isHeal ? '💚' : WEAPONS[pk.type].icon, 0, 1);
+                ctx.globalAlpha = Math.max(0, tr.life);
+                draw3DLine(
+                    { x: tr.x1, y: tr.y1, z: tr.z1 },
+                    { x: tr.x2, y: tr.y2, z: tr.z2 },
+                    tr.color,
+                    3
+                );
                 ctx.restore();
             });
 
-            // Оқтар
-            bullets.forEach(b => {
+            // 4. 3D Ұшқындар
+            particles3D.forEach(pt => {
+                const p = project3D(pt.x, pt.y, pt.z);
+                if (!p) return;
                 ctx.save();
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = b.color;
-                ctx.fillStyle = '#ffffff';
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
                 ctx.beginPath();
-                ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+                ctx.arc(p.sx, p.sy, Math.max(2, p.scale * 0.12), 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = b.color;
-                ctx.lineWidth = 2;
-                ctx.stroke();
                 ctx.restore();
             });
 
-            // Жауынгерлер
-            if (gameMode === 'PLAYING' || gameMode === 'ENDED') {
-                drawFighter(opponent);
-                drawFighter(me);
+            if (gameRunning) {
+                // 5. Қолдағы 3D қару
+                renderFirstPersonWeapon();
+
+                // 6. Тигізгендегі Hitmarker кресті
+                if (hitMarkerTimer > 0) {
+                    ctx.strokeStyle = hitMarkerHead ? '#fbbf24' : '#ff2a6d';
+                    ctx.lineWidth = 2.5;
+                    const cx = W / 2, cy = H / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 12, cy - 12); ctx.lineTo(cx - 5, cy - 5);
+                    ctx.moveTo(cx + 12, cy - 12); ctx.lineTo(cx + 5, cy - 5);
+                    ctx.moveTo(cx - 12, cy + 12); ctx.lineTo(cx - 5, cy + 5);
+                    ctx.moveTo(cx + 12, cy + 12); ctx.lineTo(cx + 5, cy + 5);
+                    ctx.stroke();
+                }
+
+                // 7. Жарақат алғандағы қызыл жиек
+                if (player.hitFlash > 0) {
+                    ctx.fillStyle = `rgba(255, 42, 109, ${player.hitFlash})`;
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                // 8. 360° Радар
+                renderRadar();
             }
-
-            // Бөлшектер
-            particles.forEach(p => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, p.alpha);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
-
-            // Қалқымалы зақым сандары
-            floatingTexts.forEach(ft => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, ft.alpha);
-                ctx.fillStyle = ft.color;
-                ctx.font = '900 18px Orbitron';
-                ctx.textAlign = 'center';
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ctx.restore();
-            });
-
-            ctx.restore();
         }
 
-        function mainLoop() {
-            updateGame();
-            renderGame();
-            requestAnimationFrame(mainLoop);
+        function gameLoop() {
+            updateSimulation();
+            renderScene();
+            requestAnimationFrame(gameLoop);
         }
 
-        // --- 11. БАСҚАРУ ОҚИҒАЛАРЫ (KEYBOARD, MOUSE, TOUCH JOYSTICKS) ---
+        // --- 11. 360° БАСҚАРУ ОҚИҒАЛАРЫ (MOUSE, POINTER LOCK, TOUCH) ---
+        let isDraggingLook = false;
+        let lastLookX = 0, lastLookY = 0;
+
         window.addEventListener('keydown', e => {
             keys[e.code] = true;
+            if (!gameRunning) return;
+
             if (e.code === 'Space') {
                 e.preventDefault();
-                triggerPlayerDash();
+                if (player.onGround) {
+                    player.vz = 0.28;
+                    player.onGround = false;
+                    sfx.playJump();
+                }
             }
+            if (e.code === 'Digit1') selectWeapon(0);
+            if (e.code === 'Digit2') selectWeapon(1);
+            if (e.code === 'Digit3') selectWeapon(2);
+            if (e.code === 'KeyZ') toggleSniperZoom();
         });
+
         window.addEventListener('keyup', e => {
             keys[e.code] = false;
         });
 
-        canvas.addEventListener('mousemove', e => {
-            mouseScreen.x = e.clientX;
-            mouseScreen.y = e.clientY;
-        });
+        // Тышқанмен 360° бұрылу (Pointer Lock + Drag Fallback)
         canvas.addEventListener('mousedown', e => {
-            if (e.button === 0 && gameMode === 'PLAYING') {
-                mouseDown = true;
-                attemptPlayerShoot();
+            if (!gameRunning) return;
+            if (e.button === 0) {
+                shootWeapon3D();
+                isDraggingLook = true;
+                lastLookX = e.clientX;
+                lastLookY = e.clientY;
+
+                if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+                    try { canvas.requestPointerLock(); } catch (err) {}
+                }
+            } else if (e.button === 2) {
+                toggleSniperZoom();
             }
         });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        window.addEventListener('mousemove', e => {
+            if (!gameRunning) return;
+            const sens = player.zoomed ? 0.0014 : 0.0028;
+
+            if (document.pointerLockElement === canvas) {
+                player.yaw -= e.movementX * sens;
+                player.pitch = Math.max(-1.38, Math.min(1.38, player.pitch - e.movementY * sens));
+            } else if (isDraggingLook) {
+                const dx = e.clientX - lastLookX;
+                const dy = e.clientY - lastLookY;
+                lastLookX = e.clientX;
+                lastLookY = e.clientY;
+                player.yaw -= dx * sens * 1.4;
+                player.pitch = Math.max(-1.38, Math.min(1.38, player.pitch - dy * sens * 1.4));
+            }
+        });
+
         window.addEventListener('mouseup', () => {
-            mouseDown = false;
+            isDraggingLook = false;
         });
 
-        // Сенсорлық қос джойстик баптау
-        function setupJoystick(zoneId, knobId, joyState) {
-            const zone = document.getElementById(zoneId);
-            const knob = document.getElementById(knobId);
-            const maxR = 42;
+        // Мобильді сенсорлық 360° бұрылу (Экранның оң жағын сырғыту)
+        let lookTouchId = null;
+        let prevTouchX = 0, prevTouchY = 0;
 
-            zone.addEventListener('touchstart', e => {
-                e.preventDefault();
-                const t = e.changedTouches[0];
-                joyState.active = true;
-                joyState.id = t.identifier;
-                updateKnob(t);
-            }, { passive: false });
-
-            zone.addEventListener('touchmove', e => {
-                e.preventDefault();
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    if (e.changedTouches[i].identifier === joyState.id) {
-                        updateKnob(e.changedTouches[i]);
-                    }
+        canvas.addEventListener('touchstart', e => {
+            if (!gameRunning) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (lookTouchId === null) {
+                    lookTouchId = t.identifier;
+                    prevTouchX = t.clientX;
+                    prevTouchY = t.clientY;
                 }
-            }, { passive: false });
-
-            const resetKnob = (e) => {
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    if (e.changedTouches[i].identifier === joyState.id) {
-                        joyState.active = false;
-                        joyState.id = null;
-                        joyState.dx = 0;
-                        joyState.dy = 0;
-                        knob.style.transform = `translate(0px, 0px)`;
-                    }
-                }
-            };
-            zone.addEventListener('touchend', resetKnob);
-            zone.addEventListener('touchcancel', resetKnob);
-
-            function updateKnob(touch) {
-                const rect = zone.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                let dx = touch.clientX - cx;
-                let dy = touch.clientY - cy;
-                const dist = Math.hypot(dx, dy);
-                if (dist > maxR) {
-                    dx = (dx / dist) * maxR;
-                    dy = (dy / dist) * maxR;
-                }
-                knob.style.transform = `translate(${dx}px, ${dy}px)`;
-                joyState.dx = dx / maxR;
-                joyState.dy = dy / maxR;
             }
-        }
+        }, { passive: true });
 
-        setupJoystick('moveJoyZone', 'moveJoyKnob', moveJoy);
-        setupJoystick('aimJoyZone', 'aimJoyKnob', aimJoy);
-        document.getElementById('mobileDashBtn').addEventListener('touchstart', e => {
+        canvas.addEventListener('touchmove', e => {
+            if (!gameRunning) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === lookTouchId) {
+                    const dx = t.clientX - prevTouchX;
+                    const dy = t.clientY - prevTouchY;
+                    prevTouchX = t.clientX;
+                    prevTouchY = t.clientY;
+
+                    player.yaw -= dx * 0.0065;
+                    player.pitch = Math.max(-1.38, Math.min(1.38, player.pitch - dy * 0.0065));
+                }
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', e => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === lookTouchId) {
+                    lookTouchId = null;
+                }
+            }
+        });
+
+        // Сол жақ мобильді джойстик
+        const joyZone = document.getElementById('leftJoyZone');
+        const joyKnob = document.getElementById('leftJoyKnob');
+        let joyTouchId = null;
+
+        joyZone.addEventListener('touchstart', e => {
             e.preventDefault();
-            triggerPlayerDash();
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            joyMove.active = true;
+            updateMobileJoy(t);
         }, { passive: false });
 
-        // --- 12. UI БАТЫРМАЛАРЫ ---
-        document.getElementById('createRoomBtn').onclick = createOnlineRoom;
-        document.getElementById('joinRoomBtn').onclick = joinOnlineRoom;
-        document.getElementById('soloBotBtn').onclick = () => startMatch(false);
-        document.getElementById('cancelLobbyBtn').onclick = exitToMainMenu;
-        document.getElementById('leaveMatchBtn').onclick = exitToMainMenu;
-        document.getElementById('endToMenuBtn').onclick = exitToMainMenu;
-
-        document.getElementById('rematchBtn').onclick = async () => {
-            if (!isOnline) {
-                startMatch(false);
-            } else if (roomCode && firebaseReady) {
-                const roomRef = getRoomDocRef(roomCode);
-                await updateDoc(roomRef, {
-                    'p1.hp': 100, 'p1.kills': 0, 'p1.weapon': 'rifle',
-                    'p2.hp': 100, 'p2.kills': 0, 'p2.weapon': 'rifle',
-                    pickups: generateInitialPickups()
-                });
-                const snap = await getDoc(roomRef);
-                if (snap.exists()) startMatch(true, snap.data());
+        joyZone.addEventListener('touchmove', e => {
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    updateMobileJoy(e.changedTouches[i]);
+                }
             }
-        };
+        }, { passive: false });
 
-        document.getElementById('copyCodeBtn').onclick = () => {
-            const tempInput = document.createElement('input');
-            tempInput.value = roomCode;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast(`📋 Бөлме коды (${roomCode}) көшірілді! Досыңа жібер.`);
-        };
-
-        document.getElementById('toggleTouchBtn').onclick = () => {
-            touchEnabled = !touchEnabled;
-            document.getElementById('touchControls').classList.toggle('hidden', !touchEnabled);
-            showToast(touchEnabled ? '🎮 Сенсорлық джойстик қосылды' : '🖱️ Тышқан/Пернетақта режимі');
-        };
-
-        function syncMuteIcons() {
-            document.getElementById('hudMuteBtn').textContent = sfx.muted ? '🔇' : '🔊';
-            document.getElementById('menuMuteBtn').textContent = sfx.muted ? '🔇 Өшірулі' : '🔊 Дыбыс';
+        function resetMobileJoy() {
+            joyTouchId = null;
+            joyMove.active = false;
+            joyMove.dx = 0;
+            joyMove.dy = 0;
+            joyKnob.style.transform = 'translate(0px, 0px)';
         }
-        document.getElementById('menuMuteBtn').onclick = () => { sfx.init(); sfx.toggle(); syncMuteIcons(); };
-        document.getElementById('hudMuteBtn').onclick = () => { sfx.init(); sfx.toggle(); syncMuteIcons(); };
+        joyZone.addEventListener('touchend', resetMobileJoy);
+        joyZone.addEventListener('touchcancel', resetMobileJoy);
+
+        function updateMobileJoy(t) {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            let dx = t.clientX - cx;
+            let dy = t.clientY - cy;
+            const maxR = 38;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            joyMove.dx = dx / maxR;
+            joyMove.dy = dy / maxR;
+        }
+
+        document.getElementById('mFireBtn').addEventListener('touchstart', e => {
+            e.preventDefault();
+            shootWeapon3D();
+        }, { passive: false });
+
+        document.getElementById('mJumpBtn').addEventListener('touchstart', e => {
+            e.preventDefault();
+            if (player.onGround) {
+                player.vz = 0.28;
+                player.onGround = false;
+                sfx.playJump();
+            }
+        }, { passive: false });
+
+        document.getElementById('mZoomBtn').addEventListener('touchstart', e => {
+            e.preventDefault();
+            toggleSniperZoom();
+        }, { passive: false });
+
+        function toggleSniperZoom() {
+            if (player.weaponIdx !== 2) {
+                selectWeapon(2);
+            }
+            player.zoomed = !player.zoomed;
+            document.getElementById('sniperScope').classList.toggle('hidden', !player.zoomed);
+        }
+
+        // --- 12. МӘЗІР БАТЫРМАЛАРЫ ---
+        function showToast(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        const slider = document.getElementById('playerCountSlider');
+        slider.addEventListener('input', () => {
+            document.getElementById('playerCountLabel').textContent = `${slider.value} АДАМ`;
+        });
+
+        document.getElementById('startArenaBtn').onclick = startArenaGame;
+
+        document.getElementById('hostRoomBtn').onclick = () => {
+            const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+            document.getElementById('roomCodeInput').value = code;
+            document.getElementById('roomBadgeMenu').textContent = `БӨЛМЕ: ${code}`;
+            setupRoomChannel(code);
+            showToast(`🌐 Бөлме ашылды! Код: ${code} (Басқа қойындыда осы кодпен кіруге болады)`);
+        };
+
+        document.getElementById('joinRoomBtn').onclick = () => {
+            const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            if (code.length < 3) {
+                showToast('Бөлме кодын енгізіңіз!');
+                return;
+            }
+            setupRoomChannel(code);
+            startArenaGame();
+        };
+
+        document.getElementById('muteHudBtn').onclick = () => {
+            sfx.muted = !sfx.muted;
+            document.getElementById('muteHudBtn').textContent = sfx.muted ? '🔇' : '🔊';
+        };
+
+        document.getElementById('exitHudBtn').onclick = () => {
+            gameRunning = false;
+            if (document.exitPointerLock) {
+                try { document.exitPointerLock(); } catch (e) {}
+            }
+            document.getElementById('hudLayer').classList.add('hidden');
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+        };
+
+        document.getElementById('toggleLbBtn').onclick = () => {
+            const modal = document.getElementById('leaderboardModal');
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                const all = [
+                    { name: `${player.name} (Сіз)`, kills: player.kills, isMe: true },
+                    ...agents.map(a => ({ name: a.name, kills: a.kills, isMe: false }))
+                ].sort((a, b) => b.kills - a.kills);
+
+                const list = document.getElementById('lbList');
+                list.innerHTML = all.map((item, idx) => `
+                    <div class="lb-row" style="color: ${item.isMe ? '#00f3ff' : '#e2e8f0'}; font-weight: ${item.isMe ? '900' : '600'};">
+                        <span>#${idx + 1} ${item.name}</span>
+                        <span class="neon-amber">${item.kills} өлтіру</span>
+                    </div>
+                `).join('');
+            }
+            modal.classList.toggle('hidden');
+        };
+
+        document.getElementById('closeLbBtn').onclick = () => {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        };
 
         // --- 13. ІСКЕ ҚОСУ ---
         window.onload = function () {
-            resizeCanvas();
-            initFirebase();
-            mainLoop();
+            buildArenaGeometry();
+            gameLoop();
         };
     </script>
 </body>
 </html>
-```
- 
-
-**ZANGAR: ONLINE ARENA 1v1** ойыны дайын! Оң жақтағы **Preview** батырмасын басып, бірден сынап көруге болады:
-
-* **Досыңмен онлайн ойнау:**
-  1. Сен **«БӨЛМЕ АШУ»** батырмасын басасың — экранда 4 таңбалы код шығады (мысалы, `4829`).
-  2. Сол кодты досыңа жібересің (немесе жаңа браузер қойындысында ашып тексере аласың).
-  3. Досың сол кодты енгізіп **«КІРУ»** батырмасын басқан сәтте екеуің бір аренада 1v1 шайқасты бастайсыңдар (7 жеңіске дейін).
-* **Ботпен жаттығу (Solo):** Досыңды күтпей-ақ **«Ботпен ойнау»** батырмасы арқылы ақылды ботпен атысып көруге болады.
-* **Қарулар мен Бонустар:** Арена ортасындағы **Автомат**, **Дробовик**, **Снайпер**, **Плазма** қарулары мен **Аптечкаларды** жинап, `Space` (немесе `DASH`) арқылы оқтан жалтаруға болады.
